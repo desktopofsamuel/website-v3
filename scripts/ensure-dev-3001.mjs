@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const logPath = "/tmp/website-v3-t3-7ea066cf-3001.log";
+const logPath = "/tmp/website-v3-t3-76bd960a-3001.log";
 const nextBin = path.join(root, "node_modules/.bin/next");
 
 function isListening() {

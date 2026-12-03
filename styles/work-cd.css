@@ -4,6 +4,71 @@
   --work-cd-peek-hit: 8.5rem;
 }
 
+/* Fill the site main column under the sticky nav (see FooterReveal + AppLayout). */
+.work-cd-shell-site {
+  position: absolute;
+  inset: 0;
+}
+
+/* First viewport of /work: in-flow so side projects can sit below. */
+.work-cd-shell-index {
+  position: relative;
+  height: calc(100dvh - 4.35rem);
+}
+
+@media (min-width: 768px) {
+  .work-cd-shell-index {
+    height: calc(100dvh - 7.65rem);
+  }
+}
+
+/* Keep the title column off the focused album. */
+@media (min-width: 1024px) {
+  .work-cd-shell-index {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(22rem, 32vw);
+  }
+
+  .work-cd-shell-index > .work-cd-stage {
+    position: relative;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .work-cd-shell-index > .work-cd-veil {
+    grid-column: 1;
+    grid-row: 1;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+  }
+
+  .work-cd-shell-index > .work-cd-index-panel {
+    position: relative;
+    inset: auto;
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.work-cd-index-panel {
+  position: absolute;
+  inset-inline: 0.75rem;
+  top: 0.75rem;
+  max-height: min(46dvh, 26rem);
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.08);
+  backdrop-filter: blur(12px);
+}
+
 .work-cd-shell[data-player-peek="true"] {
   --work-cd-peek-hit: 10rem;
 }

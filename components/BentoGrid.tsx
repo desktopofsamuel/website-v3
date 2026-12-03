@@ -303,8 +303,8 @@ const QuickLinksCard = () => (
       <Link href="/about" className="block text-sm text-muted-foreground hover:text-primary">
         About
       </Link>
-      <Link href="/uses" className="block text-sm text-muted-foreground hover:text-primary">
-        Uses
+      <Link href="/stacks" className="block text-sm text-muted-foreground hover:text-primary">
+        Stacks
       </Link>
       <Link href="/resources" className="block text-sm text-muted-foreground hover:text-primary">
         Resources

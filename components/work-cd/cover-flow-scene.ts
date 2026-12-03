@@ -145,6 +145,7 @@ export type MountCoverFlowOptions = {
   onStatus: (status: string) => void;
   onPlaying?: (playing: boolean) => void;
   onPhase?: (phase: PlayPhase | null) => void;
+  releasePageScroll?: () => boolean;
 };
 
 type DiscHome = {
@@ -254,16 +255,16 @@ function layoutShop(count: number, width: number, height: number) {
   return { scatters, rowCounts, gapX, gapY, w: width, h: height };
 }
 
-function flowFor(offset: number, size: THREE.Vector3) {
-  const w = Math.max(size.x, size.z);
+function flowFor(offset: number, faceW: number, faceH: number) {
   const mag = Math.abs(offset);
   const sign = Math.sign(offset);
   const along = Math.sin(Math.min(mag, 1) * Math.PI * 0.5);
+  const pitch = faceW * 1.18;
   return {
-    x: sign * (along * w * 0.76 + Math.max(mag - 1, 0) * w * 0.58),
-    y: size.z * 0.5,
-    z: -mag * w * 0.36 + sign * along * w * 0.08,
-    yaw: -sign * Math.min(mag, 1) * 0.5 - sign * Math.max(mag - 1, 0) * 0.08,
+    x: sign * (along * pitch + Math.max(mag - 1, 0) * faceW * 0.82),
+    y: faceH * 0.5,
+    z: -mag * faceW * 0.2,
+    yaw: -sign * Math.min(mag, 1) * 0.2 - sign * Math.max(mag - 1, 0) * 0.05,
   };
 }
 
@@ -331,6 +332,7 @@ export function mountCoverFlow(
   let heightMul = options.camera.height;
   let shopHoverLift = DEFAULT_SHOP_HOVER.lift;
   let shopHoverPush = DEFAULT_SHOP_HOVER.push;
+  let flowWidth = 0.14;
   const slots: Slot[] = [];
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -468,7 +470,7 @@ export function mountCoverFlow(
   function applyStandPose(slot: Slot) {
     const focusedIndex = Math.max(currentSlide - 1, 0);
     const offset = slot.index - focusedIndex;
-    const flow = flowFor(offset, slot.size);
+    const flow = flowFor(offset, flowWidth, slot.size.z);
     const toFocus = THREE.MathUtils.smoothstep(currentSlide, 0, 1);
     const yaw = THREE.MathUtils.lerp(slot.scatter.yaw, flow.yaw, toFocus);
     qYaw.setFromAxisAngle(Y_AXIS, yaw);
@@ -1363,7 +1365,7 @@ export function mountCoverFlow(
   }
 
   const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas.parentElement ?? canvas);
+  resizeObserver.observe(canvas);
 
   let dragStartX = 0;
   let dragging = false;
@@ -1407,6 +1409,46 @@ export function mountCoverFlow(
   }
 
   function onWheel(event: WheelEvent) {
+    if (play) {
+      event.preventDefault();
+      return;
+    }
+
+    const release = options.releasePageScroll?.() ?? false;
+    const pageScrolled = typeof window !== "undefined" && window.scrollY > 1;
+    const goingDown = event.deltaY > 0;
+    const goingUp = event.deltaY < 0;
+    const atLast = targetSlide >= lastSlide;
+    const atFirst = targetSlide <= 0;
+
+    if (release && pageScrolled) {
+      event.preventDefault();
+      window.scrollBy({ top: event.deltaY, left: 0, behavior: "auto" });
+      if (window.scrollY <= 1 && goingUp) {
+        wheelAccum += event.deltaY;
+        if (wheelAccum < -90) {
+          setSlide(targetSlide - 1);
+          wheelAccum = 0;
+        }
+      } else {
+        wheelAccum = 0;
+      }
+      return;
+    }
+
+    if (release && atLast && goingDown) {
+      event.preventDefault();
+      window.scrollBy({ top: event.deltaY, left: 0, behavior: "auto" });
+      wheelAccum = 0;
+      return;
+    }
+
+    if (release && atFirst && goingUp) {
+      event.preventDefault();
+      wheelAccum = 0;
+      return;
+    }
+
     event.preventDefault();
     wheelAccum += event.deltaY;
     if (wheelAccum > 90) {
@@ -1418,12 +1460,13 @@ export function mountCoverFlow(
     }
   }
 
+  const wheelRoot = canvas.parentElement ?? canvas;
   canvas.addEventListener("pointerdown", onPointerDown);
   canvas.addEventListener("pointermove", onPointerMove);
   canvas.addEventListener("pointerup", onPointerUp);
   canvas.addEventListener("pointercancel", onPointerUp);
   canvas.addEventListener("pointerleave", onPointerLeave);
-  canvas.addEventListener("wheel", onWheel, { passive: false });
+  wheelRoot.addEventListener("wheel", onWheel, { passive: false, capture: true });
 
   const draco = new DRACOLoader();
   draco.setDecoderPath(DRACO_DECODER_URL);
@@ -1457,6 +1500,7 @@ export function mountCoverFlow(
       const standing = new THREE.Box3().setFromObject(probe).getSize(new THREE.Vector3());
       const standW = standing.x;
       const standH = standW * 0.86;
+      flowWidth = standW;
       const shop = layoutShop(count, standW, standH);
 
       for (const [index, item] of options.items.entries()) {
@@ -1525,7 +1569,7 @@ export function mountCoverFlow(
         );
         overviewPos.set(overviewLook.x - spanX * 0.03, overviewLook.y, dist);
         focusPos.set(w * 0.2, h * 0.58, w * 6.4);
-        focusLook.set(0, h * 0.48, 0);
+        focusLook.set(w * 0.12, h * 0.48, 0);
         camera.near = Math.max(h * 0.15, 0.03);
         camera.far = Math.max(dist * 8, 16);
         camera.updateProjectionMatrix();
@@ -1630,7 +1674,7 @@ export function mountCoverFlow(
 
     for (const slot of slots) {
       const offset = slot.index - focusedIndex;
-      const flow = flowFor(offset, slot.size);
+      const flow = flowFor(offset, flowWidth, slot.size.z);
       overviewAt.set(slot.scatter.x, slot.scatter.y, slot.scatter.z);
       flowAt.set(flow.x, flow.y, flow.z);
       posNow.lerpVectors(overviewAt, flowAt, toFocus);
@@ -1656,8 +1700,14 @@ export function mountCoverFlow(
       );
       if (pop > 0.001) {
         const span = Math.max(slot.size.x, slot.size.z);
-        posNow.y += pop * (span * 0.1 + 0.008) * neighborLift;
-        posNow.z += pop * span * (0.16 + toFocus * 0.14) * neighborPush;
+        const away = Math.sign(offset);
+        posNow.y += pop * (span * 0.08 + 0.006) * neighborLift;
+        if (toFocus > 0.45 && away !== 0) {
+          posNow.x += pop * span * 0.12 * neighborPush * away;
+          posNow.z -= pop * span * 0.05 * neighborPush;
+        } else {
+          posNow.z += pop * span * (0.16 + toFocus * 0.14) * neighborPush;
+        }
       }
 
       const yaw = THREE.MathUtils.lerp(slot.scatter.yaw, flow.yaw, toFocus);
@@ -1837,7 +1887,7 @@ export function mountCoverFlow(
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
       canvas.removeEventListener("pointerleave", onPointerLeave);
-      canvas.removeEventListener("wheel", onWheel);
+      wheelRoot.removeEventListener("wheel", onWheel, { capture: true });
       draco.dispose();
       pmrem.dispose();
       for (const slot of slots) {

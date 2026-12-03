@@ -6,7 +6,7 @@ function isMesh(obj: THREE.Object3D): obj is THREE.Mesh {
   return (obj as THREE.Mesh).isMesh === true;
 }
 
-export const VECTOR_FONT_URL = "/dev/work-cd/helvetiker_regular.typeface.json";
+export const VECTOR_FONT_URL = "/static/work-cd/helvetiker_regular.typeface.json";
 export const VECTOR_PRINT_PREFIX = "vector-print";
 
 let fontPromise: Promise<Font> | null = null;

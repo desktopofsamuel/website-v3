@@ -4,17 +4,17 @@ import { sortByDate } from "@/utils";
 import AppListPortfolio from "@/components/AppListPortfolio";
 import AppListPortfolioSmall from "@/components/AppListPortfolioSmall";
 import SidebarSection from "@/components/SidebarSection";
-// import WorkHero from "@/components/WorkHero"; // hidden until hero assets are ready
 import config from "@/config";
 import PageHero from "@/components/PageHero";
+import Link from "@/components/AppLink";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Desktop of Samuel",
-  description: "Websites & apps portfolio with UI/UX design showcase",
+  title: "Portfolio list | Desktop of Samuel",
+  description: "Selected websites and apps showcase since 2015.",
   openGraph: {
-    title: "Portfolio | Desktop of Samuel",
+    title: "Portfolio list | Desktop of Samuel",
     description: "Selected websites and apps showcase since 2015.",
-    url: `${config.URL}/work`,
+    url: `${config.URL}/work/list`,
   },
 };
 
@@ -25,11 +25,17 @@ export default function WorkListPage() {
 
   return (
     <>
-      {/* <WorkHero />  // hidden until hero assets are ready */}
       <PageHero
         eyebrow="Projects"
         title="Portfolio"
-        description="Selected websites and apps showcase since 2015."
+        description={
+          <>
+            Selected websites and apps showcase since 2015.{" "}
+            <Link href="/work" className="underline underline-offset-2">
+              Cover flow
+            </Link>
+          </>
+        }
       />
       <SidebarSection label="Featured">
         <div className="flex flex-col gap-6">

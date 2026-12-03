@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = allWorks.find((item) => item.slug === slug);
-  if (!post || post.draft) return { title: "Work Not Found", robots: { index: false, follow: false } };
+  if (!post) return { title: "Work Not Found", robots: { index: false, follow: false } };
   return {
     title: post.title,
     description: post.description,
@@ -28,7 +28,7 @@ export default async function WorkCdDetailPage({ params }: Props) {
 
   const { slug } = await params;
   const post = allWorks.find((item) => item.slug === slug);
-  if (!post || post.draft) return notFound();
+  if (!post) return notFound();
 
   return (
     <WorkCdDetailMotion>

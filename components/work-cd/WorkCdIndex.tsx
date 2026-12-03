@@ -3,9 +3,11 @@
 import { useRef, useState } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { usePathname } from "next/navigation";
 import Link from "@/components/AppLink";
 import { Button } from "@/components/ui/button";
 import EyebrowLabel from "@/components/EyebrowLabel";
+import { isWorkCdLabPath } from "@/lib/work-cd/path";
 import { useWorkCd } from "./WorkCdStage";
 import WorkCdPlayTimeline from "./WorkCdPlayTimeline";
 
@@ -74,6 +76,8 @@ export default function WorkCdIndex() {
     setShopHover,
     setGlass,
   } = useWorkCd();
+  const pathname = usePathname();
+  const isLab = isWorkCdLabPath(pathname);
   const [tuneOpen, setTuneOpen] = useState(false);
   const copyRef = useRef<HTMLElement>(null);
 
@@ -116,6 +120,7 @@ export default function WorkCdIndex() {
 
   return (
     <>
+      {isLab ? (
       <div className="pointer-events-none absolute top-4 left-3 z-40 lg:hidden">
         <button
           type="button"
@@ -125,6 +130,8 @@ export default function WorkCdIndex() {
           {tuneOpen ? "Close tune" : "Tune"}
         </button>
       </div>
+      ) : null}
+      {isLab ? (
       <aside
         className={`pointer-events-auto absolute top-4 left-4 z-40 max-h-[min(78dvh,46rem)] w-[min(20rem,calc(100%-2rem))] overflow-y-auto rounded-xl bg-black/70 p-3 text-white shadow-lg backdrop-blur-sm lg:block ${
           tuneOpen ? "block" : "hidden"
@@ -274,11 +281,14 @@ export default function WorkCdIndex() {
           />
         </div>
       </aside>
+      ) : null}
       <aside
         ref={copyRef}
-        className={`work-cd-copy absolute inset-x-3 top-3 z-30 flex max-h-[min(46dvh,26rem)] flex-col justify-center gap-4 overflow-y-auto rounded-2xl bg-[#efece6]/90 p-5 shadow-lg backdrop-blur-md lg:inset-x-auto lg:top-0 lg:right-0 lg:bottom-[30dvh] lg:max-h-none lg:w-[min(26rem,38vw)] lg:rounded-none lg:border-l lg:border-neutral-200/80 lg:bg-[#efece6]/80 lg:px-10 lg:py-8 lg:shadow-none ${
-          playing ? "pointer-events-none" : "pointer-events-auto"
-        }`}
+        className={`work-cd-copy z-30 flex flex-col justify-center gap-4 overflow-y-auto bg-[#efece6]/90 ${
+          isLab
+            ? "absolute inset-x-3 top-3 max-h-[min(46dvh,26rem)] rounded-2xl p-5 shadow-lg backdrop-blur-md lg:inset-x-auto lg:top-0 lg:right-0 lg:bottom-[30dvh] lg:max-h-none lg:w-[min(26rem,38vw)] lg:rounded-none lg:border-l lg:border-neutral-200/80 lg:bg-[#efece6]/80 lg:px-10 lg:py-8 lg:shadow-none"
+            : "work-cd-index-panel p-5 lg:border-l lg:border-neutral-200/80 lg:bg-[#efece6]/80 lg:px-10 lg:py-8"
+        } ${playing ? "pointer-events-none" : "pointer-events-auto"}`}
       >
         {isOverview || !focused ? (
           <>
@@ -287,11 +297,10 @@ export default function WorkCdIndex() {
             </p>
             <div className="flex flex-col items-start gap-3">
               <h1 className="font-heading text-2xl text-balance lg:text-4xl">
-                All works
+                Portfolio
               </h1>
               <p className="font-body text-sm text-neutral-600 lg:text-base">
-                Cases in a grid. Scroll to pull one into a stack; previous and
-                next stay in view.
+                Selected websites and apps showcase since 2015.
               </p>
             </div>
           </>
@@ -332,26 +341,45 @@ export default function WorkCdIndex() {
           >
             Previous
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={slide === lastSlide}
-            onClick={() => goRelative(1)}
-          >
-            Next
-          </Button>
+          {slide === lastSlide && !isLab ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                document.getElementById("work-side-projects")?.scrollIntoView({
+                  behavior: "smooth",
+                })
+              }
+            >
+              Side projects
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={slide === lastSlide}
+              onClick={() => goRelative(1)}
+            >
+              Next
+            </Button>
+          )}
         </div>
-        <p className="hidden text-xs text-neutral-400 lg:block">
-          Hover a case for a pointer. Click a case or Learn more to play.{" "}
-          <Link href="/work-3d-preview" className="underline underline-offset-2">
-            Jewel case studio
+        <p className="text-xs text-neutral-400">
+          Hover a case. Click Learn more to open the study.
+          {isLab ? " " : " Scroll past the last case for side projects. "}
+          <Link href="/work/list" className="underline underline-offset-2">
+            List view
           </Link>
-          {" · "}
-          <Link href="/work" className="underline underline-offset-2">
-            /work
-          </Link>{" "}
-          is unchanged.
+          {isLab ? (
+            <>
+              {" · "}
+              <Link href="/work-3d-preview" className="underline underline-offset-2">
+                Jewel case studio
+              </Link>
+            </>
+          ) : null}
         </p>
       </aside>
     </>

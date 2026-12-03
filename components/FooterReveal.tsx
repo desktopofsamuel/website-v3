@@ -1,12 +1,16 @@
 "use client";
 import React, { useLayoutEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import AppFooter from "@/components/AppFooter";
+import { isWorkCdSurface } from "@/lib/work-cd/path";
 
 type FooterRevealProps = {
   children: React.ReactNode;
 };
 
 export default function FooterReveal({ children }: FooterRevealProps) {
+  const pathname = usePathname();
+  const hideFooter = isWorkCdSurface(pathname);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const lastHeightRef = useRef(0);
@@ -14,7 +18,13 @@ export default function FooterReveal({ children }: FooterRevealProps) {
   useLayoutEffect(() => {
     const wrapper = wrapperRef.current;
     const footer = footerRef.current;
-    if (!wrapper || !footer) return;
+    if (!wrapper) return;
+
+    if (hideFooter || !footer) {
+      wrapper.style.marginBottom = "0px";
+      lastHeightRef.current = 0;
+      return;
+    }
 
     const measure = () => {
       const height = footer.offsetHeight;
@@ -38,17 +48,22 @@ export default function FooterReveal({ children }: FooterRevealProps) {
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, []);
+  }, [hideFooter]);
 
   return (
     <>
       <div
         ref={wrapperRef}
-        className="relative z-10 min-h-screen bg-background"
+        className={
+          hideFooter
+            ? "relative z-10 flex min-h-dvh flex-col bg-background"
+            : "relative z-10 min-h-screen bg-background"
+        }
         style={{ overflow: "clip" }}
       >
         {children}
       </div>
+      {hideFooter ? null : (
       <div
         ref={footerRef}
         className="invisible fixed bottom-0 left-0 z-0 w-full overflow-hidden rounded-t-2xl"
@@ -56,6 +71,7 @@ export default function FooterReveal({ children }: FooterRevealProps) {
       >
         <AppFooter />
       </div>
+      )}
     </>
   );
 }

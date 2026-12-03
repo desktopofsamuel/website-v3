@@ -7,7 +7,7 @@ import {
   type GrillePose,
 } from "./muji-grille";
 
-export const MUJI_PLAYER_GLB_URL = "/dev/work-cd/muji-cd-player.glb";
+export const MUJI_PLAYER_GLB_URL = "/static/work-cd/muji-cd-player.glb";
 
 const MM_TO_M = 0.001;
 

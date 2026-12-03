@@ -18,7 +18,7 @@ import {
   DISC_FLIGHT_REV,
   type PlayBeats,
 } from "@/lib/work-cd/play-choreography";
-import { workCdSlugFromPath } from "@/lib/work-cd/path";
+import { workCdHref, workCdSlugFromPath } from "@/lib/work-cd/path";
 import { DEFAULT_GLASS_TUNE, type GlassTune } from "./jewel-case-art";
 import {
   DEFAULT_CAMERA_TUNE,
@@ -79,9 +79,11 @@ export function useWorkCd() {
 type WorkCdStageProps = {
   items: WorkCaseItem[];
   children: ReactNode;
+  variant?: "lab" | "site";
+  after?: ReactNode;
 };
 
-export default function WorkCdStage({ items, children }: WorkCdStageProps) {
+export default function WorkCdStage({ items, children, variant = "lab", after }: WorkCdStageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const handleRef = useRef<CoverFlowHandle | null>(null);
   const itemsRef = useRef(items);
@@ -98,6 +100,7 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
   const routeSlug = workCdSlugFromPath(pathname);
   const routeSlugRef = useRef(routeSlug);
   routeSlugRef.current = routeSlug;
+  const releasePageScrollRef = useRef(false);
 
   const [slide, setSlide] = useState(0);
   const [sceneReady, setSceneReady] = useState(false);
@@ -113,6 +116,7 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
   returningRef.current = returning;
   const [playing, setPlaying] = useState(false);
   playingRef.current = playing;
+  releasePageScrollRef.current = variant === "site" && !routeSlug && !playing;
   const [typesetReady, setTypesetReady] = useState(false);
   const [veilOn, setVeilOn] = useState(false);
   const [playerPeek, setPlayerPeek] = useState(false);
@@ -260,8 +264,9 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
           const item = itemsRef.current[slideRef.current - 1];
           if (!item) return;
           setVeilOn(true);
-          navigateToRef.current(`/dev/work-cd/${item.slug}`);
+          navigateToRef.current(workCdHref(pathnameRef.current, item.slug));
         },
+        releasePageScroll: () => releasePageScrollRef.current,
       });
       handleRef.current = handle;
       setSceneReady(true);
@@ -327,7 +332,7 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
     hadPlayedRef.current = false;
     returningRef.current = false;
     setReturning(false);
-    if (routeSlugRef.current) navigateToRef.current("/dev/work-cd");
+    if (routeSlugRef.current) navigateToRef.current(workCdHref(pathnameRef.current));
   }, [playing]);
 
   useEffect(() => {
@@ -342,16 +347,27 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
     const onKey = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement) return;
       if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        if (
+          variant === "site" &&
+          event.key === "ArrowDown" &&
+          slideRef.current >= lastSlide
+        ) {
+          document.getElementById("work-side-projects")?.scrollIntoView({
+            behavior: "smooth",
+          });
+          return;
+        }
         event.preventDefault();
         goRelative(1);
       } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        if (variant === "site" && window.scrollY > 8) return;
         event.preventDefault();
         goRelative(-1);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [routeSlug, lastSlide]);
+  }, [routeSlug, lastSlide, variant]);
 
   const value = useMemo<WorkCdStageValue>(
     () => ({
@@ -411,19 +427,29 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
     ],
   );
 
+  const siteLocked = variant === "site" && Boolean(routeSlug);
+  const siteIndex = variant === "site" && !routeSlug;
+
   return (
     <WorkCdContext.Provider value={value}>
+      <>
       <div
-        className="work-cd-shell relative h-dvh w-full overflow-hidden bg-[#efece6] text-neutral-900"
+        className={`work-cd-shell w-full overflow-hidden bg-[#efece6] text-neutral-900 ${
+          siteLocked
+            ? "work-cd-shell-site"
+            : siteIndex
+              ? "work-cd-shell-index"
+              : "relative h-dvh"
+        }`}
         data-typeset-ready={typesetReady ? "true" : "false"}
         data-player-peek={playerPeek ? "true" : "false"}
         data-returning={returning ? "true" : "false"}
       >
         <canvas
           ref={canvasRef}
-          className={`work-cd-stage absolute inset-0 z-20 block h-full w-full ${
-            routeSlug ? "pointer-events-none" : ""
-          }`}
+          className={`work-cd-stage z-20 block h-full w-full ${
+            siteIndex ? "relative" : "absolute inset-0"
+          } ${routeSlug ? "pointer-events-none" : ""}`}
         />
         <div
           aria-hidden
@@ -461,6 +487,8 @@ export default function WorkCdStage({ items, children }: WorkCdStageProps) {
           </>
         ) : null}
       </div>
+      {siteIndex ? after : null}
+      </>
     </WorkCdContext.Provider>
   );
 }

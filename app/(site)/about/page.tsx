@@ -7,6 +7,7 @@ import ProfilePortraitLightbox from "@/components/ProfilePortraitLightbox";
 import CareerSection from "@/components/CareerSection";
 import AnnotatedText from "@/components/AnnotatedText";
 import config from "@/config";
+import { experienceYearsLabel } from "@/lib/experience";
 
 import Figma from "../../../public/about/figma.svg";
 import Config2026 from "../../../public/about/config-2026.png";
@@ -133,9 +134,6 @@ const awards = [
   },
 ];
 
-const CURRENT_YEAR = 2026;
-const START_YEAR = 2015;
-
 export const metadata: Metadata = {
   title: "About | Desktop of Samuel",
   description:
@@ -149,7 +147,7 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  const experienceYears = CURRENT_YEAR - START_YEAR;
+  const years = experienceYearsLabel();
 
   return (
     <>
@@ -164,7 +162,7 @@ export default function AboutPage() {
             at Apple&apos;s iTunes &amp; App Store team at university.
           </p>
           <p>
-            For the past 11 years, I&apos;ve worked at both ends of the growth
+            For the past {years} years, I&apos;ve worked at both ends of the growth
             curve. As a startup&apos;s first design hire at HyperAir, and later
             building Pepperstone Crypto&apos;s exchange from the ground up,
             I&apos;ve been the person turning a blank page into a working

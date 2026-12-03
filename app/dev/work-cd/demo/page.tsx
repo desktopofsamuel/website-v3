@@ -43,7 +43,7 @@ export default function PrintDemoIndexPage() {
         {" · "}
         <Link href="/dev/work-cd">Cover Flow</Link>
         {" · "}
-        <Link href="/work">/work</Link> is unchanged.
+        <Link href="/work">/work</Link> cover flow.
       </p>
     </main>
   );

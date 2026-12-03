@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: AppLayoutProps) {
   return (
     <FooterReveal>
       <AppNavBar temperature={temperature} />
-      <main className="w-full">{children}</main>
+      <main className="relative min-h-0 w-full flex-1">{children}</main>
     </FooterReveal>
   );
 }

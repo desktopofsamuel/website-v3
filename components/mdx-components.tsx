@@ -144,16 +144,17 @@ type MDXContentProps = {
   code: string;
   /** Per-call overrides merged on top of the default site components map. */
   components?: Record<string, React.ComponentType<any>>;
+  className?: string;
 };
 
-export default function MDXContent({ code, components }: MDXContentProps) {
+export default function MDXContent({ code, components, className }: MDXContentProps) {
   const MDXComponent = useMDXComponent(code);
   const merged = components
     ? { ...mdxComponents, ...components }
     : mdxComponents;
 
   return (
-    <div className="prose prose-lg max-w-none prose-headings:text-foreground dark:prose-invert">
+    <div className={cn("prose prose-lg max-w-none prose-headings:text-foreground dark:prose-invert", className)}>
       <MDXComponent components={merged} />
     </div>
   );

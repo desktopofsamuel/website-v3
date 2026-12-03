@@ -9,6 +9,7 @@ import HeroTitle from "@/components/HeroTitle";
 import PhotoScrollGallery from "@/components/PhotoScrollGallery";
 import SidebarSection from "@/components/SidebarSection";
 import { filteredPosts, filteredFeaturedWorks, filteredPhotos } from "@/lib/content";
+import { experienceYearsLabel } from "@/lib/experience";
 import { TbArrowUpRight } from "react-icons/tb";
 
 export const metadata = {
@@ -28,9 +29,9 @@ const services = [
   "Prototyping",
 ];
 
-const EXPERIENCE_YEARS = 2026 - 2015;
-
 export default function IndexPage() {
+  const years = experienceYearsLabel();
+
   const posts = filteredPosts.slice(0, 4);
   const works = filteredFeaturedWorks.slice(0, 3);
   const photos = filteredPhotos.slice(0, 8);
@@ -40,11 +41,11 @@ export default function IndexPage() {
       {/* Hero — full viewport, content pinned to bottom, aligned to clamp gutter */}
       <section className="mx-divider px-overhang min-h-[90dvh] flex flex-col justify-end pt-16 pb-20 gap-10 border-b border-border">
         <p className="font-eyebrow text-muted-foreground">
-          Hong Kong
+          Made in Hong Kong
         </p>
         <HeroTitle />
         <p className="font-body text-lg text-muted-foreground max-w-xl">
-          Full-stack product designer with {EXPERIENCE_YEARS}+ years delivering
+          Full-stack product designer with {years} years delivering
           bespoke interfaces for web3, finance, and travel — currently leading
           product design at Pepperstone.
         </p>

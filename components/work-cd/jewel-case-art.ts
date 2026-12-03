@@ -14,7 +14,7 @@ import {
 
 export { ensureArtFont };
 
-export const JEWEL_CASE_GLB_URL = "/dev/work-cd/jewel-case-2k.glb";
+export const JEWEL_CASE_GLB_URL = "/static/work-cd/jewel-case-2k.glb";
 
 export type DiscIsland = {
   cx: number;

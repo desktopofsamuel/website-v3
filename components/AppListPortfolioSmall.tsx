@@ -20,7 +20,7 @@ export default function AppListPortfolioSmall({ data }: any) {
         <p className="my-0 text-muted-foreground">{post.description}</p>
         <p className="my-0 font-eyebrow text-muted-foreground">{post.year}</p>
         <div className="flex">
-          {post.tags.map((tag: string, index: React.Key | null | undefined) => (
+          {(post.tags ?? []).map((tag: string, index: React.Key | null | undefined) => (
             <p
               key={index}
               className="font-mono not-last:pr-2 text-muted-foreground mr-2"

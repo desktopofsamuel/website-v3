@@ -48,7 +48,7 @@ export const CLOSE_LID_DURATION = 0.72;
 export const CONTENT_HEAD = 0.79;
 
 /** Bump when disc flight math changes so WorkCdStage remounts the empty-deps WebGL scene. */
-export const DISC_FLIGHT_REV = 30;
+export const DISC_FLIGHT_REV = 36;
 
 export type PlayBeats = {
   PLAYER_ENTER: number;

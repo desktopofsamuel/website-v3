@@ -20,7 +20,7 @@ export const DUMMY_ALBUMS: DummyAlbum[] = [
     b: "#f6efe4",
     ink: "#ffffff",
     tracks: ["Sip", "Bowl", "Kitchen", "Moment"],
-    coverUrl: "/dev/work-cd/joysip.png",
+    coverUrl: "/static/work-cd/joysip.png",
   },
   {
     id: "wff",
