@@ -1,0 +1,115 @@
+---
+title: "Designing Progress Bars and Countdowns"
+path: "designing-progress-bars-and-countdowns"
+date: "2026-12-05"
+category: "Design Journal"
+tags:
+  - Design
+  - UX
+  - Pattern
+cover: "/static/progress-bars-mobbin.jpeg"
+tldr: "A progress bar is not a neutral meter. If you treat usage as a limit, the bar depletes. If you treat it as a quota, the bar fills. Cursor, ChatGPT, and Claude all pick a side — and the labels do more work than the fill."
+---
+
+A few years ago I ran a pattern study for a product revamp. The question looked tiny: should the usage bar fill up, or empty out?
+
+I never published the notes. Then every AI tool shipped a quota meter, and I started seeing the same fork everywhere. Cursor, ChatGPT, Claude — they all have to show you how much of a plan you have left, and none of them quite agree on what the bar *means*.
+
+If you view it as a **usage limit**, it runs in a depletion mental model.
+
+If you view it as a **quota**, it runs in a completion mental model.
+
+That one distinction decides the direction of the bar, the colour, the urgency, and whether people feel like they are making progress or running out.
+
+## There is almost no writing on this
+
+I went looking for a proper discussion of when a bar should go from 0% to 100%, or the other way around. There is surprisingly little. The only thread I found that actually argues the point is on [UX Stack Exchange](https://ux.stackexchange.com/questions/117252/progress-when-should-i-go-from-100-to-0-or-vice-versa), and the accepted answer is blunt:
+
+> TLDR: Never, unless you are not making any progress (losing progress)
+>
+> A progress-bar in UX has one simple feature, show progress to a user. Progress is a forward motion/movement. This is especially true from a psychological point of view.
+
+Rolf's argument is that a progress bar is not a generic meter. The word *progress* already picks a direction. Filling left to right matches how we read, how we think about getting something done, even how Windows shows a file deletion — the bar fills as files are removed, because the *task* is completing, not because the disk is getting emptier.
+
+He draws a useful line: a health bar is not a progress bar. It communicates status, and emptying is allowed because losing health is the point. Call it a status bar and depletion starts to make sense. Keep calling it a progress bar and people will expect it to fill.
+
+I buy that for downloads, onboarding, Kickstarter campaigns. I am less sure it settles the quota problem. Usage is both a task ("I am using my plan") and a resource ("I have some left"). The bar has to pick one.
+
+## Completion vs depletion
+
+|  | Completion model | Depletion model |
+| --- | --- | --- |
+| What you are showing | How much of the quota has been used | How much of the limit is still left |
+| Bar at reset | Empty | Full |
+| Bar at the cap | Full | Empty |
+| Feels like | Filling a glass, hitting a goal | Battery, countdown, running out |
+| Pros | Straightforward. People already know a filling bar. Matches the word *progress*. | Creates urgency. Matches "how much is left". Full at the start of a cycle looks healthy. |
+| Cons | Empty at reset looks like you have nothing. Urgency only shows up near the end, and you need extra labels for *what* is filling. | Emptying feels like losing. Conflicts with progress-bar convention. A full bar at the start can look like you are already done. |
+
+The awkward part is that both models are honest. "80% used" and "20% remaining" are the same number. The bar just decides which emotion you get.
+
+A completion bar at the start of the month is empty. Technically correct, emotionally weird — you just paid for a full plan and the meter looks like zero.
+
+A depletion bar at the start of the month is full. That feels like a battery. It also means the "progress" you watch all month is the bar shrinking, which is the thing the Stack Exchange answer says not to do.
+
+So the real design choice is not left-to-right vs right-to-left. It is: are we celebrating consumption, or protecting the remainder?
+
+## How Cursor, ChatGPT, and Claude draw the same number
+
+Once you look at AI usage this way, the products stop looking like they copied each other.
+
+**Claude** treats usage as consumption. In Settings → Usage, the bars show how much of the five-hour session and weekly limits you have *consumed*. Anthropic's own help copy is "progress bars showing how much … you've consumed." The bar fills toward the cap. Reset is a separate countdown next to it. Completion model, with a time remaining label sitting beside it.
+
+**Cursor** is in the same camp, just with more surfaces. Plan & Usage and the dashboard talk in "used" — included usage as a dollar amount filling toward the plan, per-model percentages like "16% used". The Usage Summary in the agent window is a ring that fills as you burn the plan. There is a second ring for the chat's context window, which is a different resource entirely. Again: filling means you have spent it.
+
+**ChatGPT** leans the other way. Settings → Usage is framed around remaining allowance and when it resets. OpenAI's help centre even has to warn you about the ambiguity:
+
+> Your usage percentage shows how much allowance you’ve used or have remaining; check the label to see which.
+
+That sentence is the whole essay, honestly. If the product team has to tell people to read the label, the bar is not doing the job on its own.
+
+The split has leaked into the ecosystem. Menu bar apps like Tokenmax and Raycast's Agent Usage now ship a **Used / Remaining** toggle, because people looking at Claude, Codex, and Cursor next to each other cannot trust that `88%` means the same thing twice. Remaining empties the meter. Used fills it. Warning colours stay keyed to what is *left*, so a long red bar does not accidentally mean "you are doing great".
+
+That last detail is easy to get wrong. If you flip the model, you have to flip the colour meaning too — or keep colour tied to remaining, no matter which way the bar grows.
+
+## The bar is only half of it
+
+All three products pair the usage meter with a **countdown**: five hours until the session resets, a weekday until the weekly window comes back, a date until the monthly included usage refreshes.
+
+That is a different pattern. The bar encodes *how much*. The countdown encodes *how long until you get it back*. Mixing them on one screen is fine. Using one control to mean both is not.
+
+A countdown is depletion by nature. Time only runs one way. Trial days, limited offers, OTP expiry, "skip ad in 5" — nobody fills a bar toward "advertisement complete". They empty the time.
+
+So a quota screen is often two models stacked:
+
+1. Resource: completion or depletion, you have to pick.
+2. Time-to-reset: always depletion.
+
+The confusion starts when the resource bar tries to do the countdown's job, or when the percentage is leftover time *and* leftover tokens with no unit on it.
+
+## What I would actually ship
+
+If I were doing that revamp again, I would stop asking "should the bar go up or down?" and start with the sentence we want people to hear.
+
+- Selling a **budget** people should spend carefully: depletion. Full means you still have it. Pair it with "12 hours left" or "$18 remaining", not a bare `90%`.
+- Showing **work completed toward a cap**: completion. Fill it. Say "used", and put the reset in a separate countdown.
+- Anything named a progress bar: fill it. If it has to empty, do not call it progress.
+
+And whatever you pick, write it in words next to the fill. "16% used" and "84% remaining" are not interchangeable decorations. They are the mental model.
+
+The Stack Exchange answer is still right about downloads and checkouts. It is just not the whole story for a quota. Usage is closer to a battery than a file copy — except we keep drawing it with the component we named after progress.
+
+## How I use Mobbin to make this convincing
+
+When I did the original study, competitor teardowns were not enough. Searching "Cursor" or "ChatGPT" gets you their screens. It does not get you the pattern.
+
+What I actually needed was a pile of progress indicators, timers, storage meters, and trial countdowns across apps that have nothing to do with AI. Mobbin is useful here because screens are tagged by UI element, not only by product name. Search `progress` and you get the **Progress** screen type, the **Progress Indicator** element, plus whatever apps happen to mention the word. The element tag is the one that saves time.
+
+![Searching Progress Indicator as a UI element on Mobbin](/static/progress-bars-mobbin.jpeg)
+_Mobbin lets you jump from a keyword to the UI element, then to a definition of the pattern._
+
+That is how you get from "how does one competitor do it" to "what does this pattern usually mean". Fitness rings fill toward a goal. Batteries empty. Storage fills as a warning. Trials count down. Once you have twenty of those on a board, arguing for completion vs depletion stops being a taste debate.
+
+Big shout out to Mobbin for saving me from collecting all of this by hand. [Start a trial with my referral](https://mobbin.com/?referrer_workspace_id=4bfd1db9-2fbb-44ca-a4ca-c835b78d9486) if you want to poke at the same tags.
+
+I am still not sure there is one correct bar. I am pretty sure there is a correct sentence. If the copy says remaining and the bar is filling, you have already lost.
