@@ -29,10 +29,11 @@ export default function BlogLayout({ post, relatedPosts }: BlogLayoutProps) {
               <Image
                 src={post.cover}
                 alt={post.title}
-                width={800}
-                height={400}
+                width={1200}
+                height={630}
                 className="w-full h-auto rounded-md"
                 priority
+                unoptimized
               />
             </div>
           )}

@@ -37,6 +37,7 @@ export default function AppListBlog({
               width={1200}
               height={630}
               priority
+              unoptimized
             />
           </div>
         )}

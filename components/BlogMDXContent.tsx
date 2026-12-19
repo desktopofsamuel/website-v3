@@ -20,6 +20,7 @@ const blogMdxComponents = {
         sizes="100vw"
         style={{ width: "100%", height: "auto", objectFit: "contain", margin: "0" }}
         className="rounded-md"
+        unoptimized
       />
     </span>
   ),
@@ -30,6 +31,7 @@ const blogMdxComponents = {
         className="w-full h-auto rounded-md"
         width={800}
         height={400}
+        unoptimized
       />
     </span>
   ),

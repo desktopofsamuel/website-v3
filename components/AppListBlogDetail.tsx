@@ -30,6 +30,7 @@ export default function AppListBlogDetail({ data }: AppListBlogDetailProps) {
               width={1200}
               height={630}
               priority
+              unoptimized
             />
           </div>
         )}
