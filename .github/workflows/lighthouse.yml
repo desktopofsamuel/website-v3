@@ -1,0 +1,88 @@
+# Copied from desktopofsamuel/mainframe/scripts/github/lighthouse.yml
+# Do not install this workflow on Mainframe.
+name: Local Lighthouse
+run-name: Lighthouse ${{ github.event.pull_request.head.sha || github.sha }} on the Mac
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-lighthouse-${{ github.event.pull_request.number || 'main' }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: >-
+      github.actor == github.repository_owner
+      && (
+        (
+          github.event_name == 'push'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        )
+        || (
+          github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        )
+      )
+    runs-on: [self-hosted, macOS, ARM64, local-mba16]
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      HUSKY: "0"
+      PORT: "3001"
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3001
+
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.6.2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: pnpm
+
+      - name: Install and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Run Lighthouse CI
+        run: |
+          test -f .github/lighthouserc.json
+          npx --yes @lhci/cli@0.15.1 autorun --config=.github/lighthouserc.json
+
+      - name: Summarize scores
+        if: always() && !cancelled()
+        run: |
+          report="$(ls -t .lighthouseci/lhr-*.json 2>/dev/null | sed -n '1p' || true)"
+          [[ -n "$report" ]] || exit 0
+          node -e '
+            const fs = require("fs");
+            const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+            const pct = (s) => Math.floor((s ?? 0) * 100) + "%";
+            const c = r.categories;
+            const md = [
+              "### Local Lighthouse",
+              "",
+              "| Category | Score |",
+              "| --- | --- |",
+              `| Performance | ${pct(c.performance.score)} |`,
+              `| Accessibility | ${pct(c.accessibility.score)} |`,
+              `| Best practices | ${pct(c["best-practices"].score)} |`,
+              `| SEO | ${pct(c.seo.score)} |`,
+              "",
+            ].join("\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+          ' "$report"
