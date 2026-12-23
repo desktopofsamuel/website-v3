@@ -46,10 +46,11 @@ export default function Studio({
       setStatus("fallback");
       return;
     }
+    const startup = new AbortController();
     let cancelled = false;
     let dispose: (() => void) | undefined;
     import("../../studio/scene")
-      .then(({ mountStudio }) => {
+      .then(async ({ mountStudio }) => {
         if (cancelled || !root.current) return;
         const params = new URLSearchParams(window.location.search);
         function navigate(path: string) {
@@ -69,12 +70,13 @@ export default function Studio({
             router.push(path);
           }
         }
-        dispose = mountStudio(
+        dispose = await mountStudio(
           root.current,
           { ...assets, posts },
           navigate,
           syncView,
           {
+            signal: startup.signal,
             onProject: setProjectIndex,
             onThemeChange: saveColorScheme,
             view: params.get("view") ?? "room",
@@ -82,6 +84,7 @@ export default function Studio({
             project: params.get("project") ?? "",
           },
         );
+        if (cancelled) return dispose();
         // The stroke estimates startup. Finish drawing after frame one.
         const drawing = loader.current;
         if (
@@ -109,11 +112,12 @@ export default function Studio({
       });
     return () => {
       cancelled = true;
+      startup.abort();
       dispose?.();
     };
   }, [router, transitionRouter, posts]);
 
-  // mountStudio renders its first frame synchronously before returning.
+  // mountStudio renders its first frame before resolving.
   if (status === "fallback") return children;
   return (
     <>
@@ -151,14 +155,14 @@ export default function Studio({
           </div>
         </>
       )}
-      <div
-        className="studio-shell"
-        aria-hidden={status === "loading"}
-        style={{ visibility: status === "ready" ? "visible" : "hidden" }}
-      >
+      <div className="studio-shell">
         {nav}
         <StudioFinder index={projectIndex} />
-        <div className="studio-home immersive" ref={root}>
+        <div
+          className="studio-home immersive"
+          ref={root}
+          style={{ visibility: status === "ready" ? "visible" : "hidden" }}
+        >
           <main>
             <div className="studio-views" role="group" aria-label="Studio view">
               <button id="table" title="Table" aria-label="Table">

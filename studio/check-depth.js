@@ -5,10 +5,10 @@ import {createTargets} from './targets.js'
 import assets from './manifest.json'
 
 // Use the actual geometry and target registry without needing a GPU or live feeds.
-export function run(){
+export async function run(){
   const scene=new T.Scene()
   const renderer={capabilities:{getMaxAnisotropy:()=>1}}
-  const {anchors,poster,shelf,lightbox}=buildStudio(scene,renderer,document.body,{...assets,posts:[]})
+  const {anchors,poster,shelf,lightbox}=await buildStudio(scene,renderer,document.body,{...assets,posts:[]})
   const {points,targets,shelfIndex}=createTargets(anchors,poster,shelf.shelfCenter)
   const cam=new T.OrthographicCamera(-1,1,1,-1,.1,90)
   const camera=createCamera(cam,points,targets,shelf.shelfSpan,scene)

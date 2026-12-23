@@ -1,9 +1,16 @@
 import * as T from 'three'
-import {skin,glaze} from './tram-art.js'
+import {skin,glaze,loadArtwork} from './tram-art.js'
 
 // Local model units follow the elevation drawing, measured up from the rail.
 // Positive Z is the driving end. Both sizes use the same exterior.
-export function tram120(root,mini=false){
+export async function addTrams(tram,souvenir,signal){
+ await loadArtwork()
+ if(signal.aborted)return
+ tram120(tram)
+ tram120(souvenir,true)
+}
+
+function tram120(root,mini=false){
  const car=new T.Group()
  car.scale.setScalar(.00735)
  root.add(car)

@@ -6,20 +6,33 @@ import {buildStudio} from './model.js'
 import {createTargets} from './targets.js'
 import {createCamera} from './camera.js'
 
-export function mountStudio(root,{slides: covers,films,books,work,posts},navigate,onView,initial={}){
+export async function mountStudio(root,{slides: covers,films,books,work,posts},navigate,onView,initial={}){
   const events=new AbortController()
   let animation
   const $=s=>root.querySelector(s),host=$('section'),r=new T.WebGLRenderer({antialias:true,alpha:false})
-  host.append(r.domElement)
-  r.setPixelRatio(Math.min(devicePixelRatio,2))
+  // Give input and the loading animation a turn between expensive setup stages.
+  async function pause(){
+   if(globalThis.scheduler?.yield)await globalThis.scheduler.yield()
+   else await new Promise(resolve=>setTimeout(resolve,0))
+   if(initial.signal?.aborted){
+    r.dispose()
+    initial.signal.throwIfAborted()
+   }
+  }
+  await pause()
+  const compact=matchMedia('(max-width: 767px)').matches
+  r.setPixelRatio(Math.min(devicePixelRatio,compact?1.5:2))
   r.shadowMap.enabled=true
   r.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,90)
   scene.background=new T.Color(0xf6f1e6)
 
   const {anchors,book,notebook,display,finder,lightbox,poster,posterMaps,shelf,
-         lighting,tram,earth,cat,updateSteam,updateStereo,tune,slideTuning,posterTuning,bookTuning}=
-    buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
+         lighting,tram,souvenir,earth,cat,updateSteam,updateStereo,tune,slideTuning,posterTuning,bookTuning}=
+    await buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause)
+  await pause()
+  host.append(r.domElement)
+  if(compact)lighting.sun.shadow.mapSize.set(1024,1024)
   const {objects,targets,points,posterIndex,shelfIndex,hits,pickable,printArea,accessories}=
     createTargets(anchors,poster,shelf.shelfCenter)
   const camera=createCamera(cam,points,targets,shelf.shelfSpan,scene)
@@ -356,6 +369,13 @@ export function mountStudio(root,{slides: covers,films,books,work,posts},navigat
    animation=requestAnimationFrame(frame)
   }
   frame(0)
+  // Leave the first paint and the loader reveal free of optional scenery.
+  const tramTimer=setTimeout(()=>{
+   import('./tram-model.js')
+    .then(({addTrams})=>addTrams(tram,souvenir,events.signal))
+    .catch(error=>console.warn('Could not load tram artwork',error))
+  },800)
+  events.signal.addEventListener('abort',()=>clearTimeout(tramTimer),{once:true})
   if(location.protocol!=='file:'){
    const stop=watchNowPlaying(next=>{
     track=next

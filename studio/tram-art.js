@@ -1,8 +1,13 @@
 // Original 1248 × 832 turnaround. Coordinates are in sheet pixels, top left origin.
 import * as T from 'three'
-import sheet from './tram-120.png'
+import sheet from './tram-120.webp'
 
-const map = new T.TextureLoader().load(sheet.src ?? sheet)
+const map = new T.Texture()
+export async function loadArtwork() {
+  if (map.image) return
+  map.image = await new T.ImageLoader().loadAsync(sheet.src ?? sheet)
+  map.needsUpdate = true
+}
 map.colorSpace = T.SRGBColorSpace
 map.anisotropy = 4
 const finish = new T.MeshStandardMaterial({

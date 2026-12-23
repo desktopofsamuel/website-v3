@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 tmp=$(mktemp)
 trap 'rm -f "$tmp"' EXIT
-esbuild offline.js --bundle --minify --loader:.png=dataurl ${THREE_PATH:+--alias:three="$THREE_PATH"} --outfile="$tmp"
+esbuild offline.js --bundle --minify --loader:.webp=dataurl ${THREE_PATH:+--alias:three="$THREE_PATH"} --outfile="$tmp"
 node - "$tmp" <<'JS'
 const fs=require('fs')
 Promise.all([require('./slides.cjs'),require('./poster.cjs'),require('./books.cjs'),require('./work.cjs')]).then(async ([slides,poster,books,work]) => {

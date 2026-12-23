@@ -1,4 +1,3 @@
-import {tram120} from './tram-model.js'
 
 export function makeRoom({group,obj,rand,wood,dark,white,red,green,blue,ink}){
   const room=group(0,0,0),desk=group(0,1.6,0),street=group(0,0,0)
@@ -24,7 +23,6 @@ export function makeRoom({group,obj,rand,wood,dark,white,red,green,blue,ink}){
   }
   for(let z of [-.52,.52])obj(street,0xb4ac9a,-7.16+z,-.53,0,.06,.03,45)
   const tram=group(-7.16,-.512,-3)
-  tram120(tram)
   obj(street,ink,-7.16,3.13,0,.012,.012,45)
   for(let x of [-3.1,3.1])for(let z of [-1.8,1.8])obj(room,dark,x,.76,z,.23,1.52,.23)
   obj(room,wood,0,1.44,0,6.8,.22,4.2)

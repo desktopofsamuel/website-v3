@@ -78,7 +78,7 @@ export default function IndexPage() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {posts.map((post) => (
-            <AppListBlog key={post.slug} data={post} />
+            <AppListBlog key={post.slug} data={{ ...post, cover: undefined }} />
           ))}
         </div>
         <AppLink

@@ -1,5 +1,4 @@
 import * as T from 'three'
-import {tram120} from './tram-model.js'
 import land from './land.json'
 
 export function makeGlobe(g,{obj,group,rand,V,wood,dark,ink,round,white,red,oak,blue}){
@@ -43,7 +42,6 @@ export function makeGlobe(g,{obj,group,rand,V,wood,dark,ink,round,white,red,oak,
   }
   const souvenir=group(-.237,.107,.254,-1.28,g)
   souvenir.scale.setScalar(.065)
-  tram120(souvenir,true)
   const photo=group(.224,.211,.259,.13,g)
   photo.rotation.x=-.2
   obj(photo,white,0,0,0,.18,.21,.014)
@@ -52,5 +50,5 @@ export function makeGlobe(g,{obj,group,rand,V,wood,dark,ink,round,white,red,oak,
   obj(g,oak,.424,.044,.414,.206,.082,.15)
   obj(g,white,.424,.088,.414,.19,.009,.14)
   obj(g,blue,.424,.094,.414,.112,.005,.082)
-  return earth
+  return {earth,souvenir}
 }

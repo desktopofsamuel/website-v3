@@ -4,7 +4,7 @@ const {chromium}=require('@playwright/test')
 
 async function check(){
   const bundle=execFileSync('esbuild',[
-    'studio/check-depth.js','--bundle','--loader:.png=dataurl','--format=iife',
+    'studio/check-depth.js','--bundle','--loader:.webp=dataurl','--format=iife',
     '--global-name=depthTest','--log-level=error'
   ],{maxBuffer:16*1024*1024})
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})

@@ -16,7 +16,7 @@ import {makeBookshelf} from './bookshelf.js'
 import {createPrintShader} from './print-shader.js'
 import {optionalProps,makeCat,makeExperiments} from './optional-props.js'
 
-export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts}){
+export async function buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause){
   const tools=createPrimitives(scene)
   const {group,obj,label,rand,tip,cube,red,gold,dark,white,batch}=tools
   const {room,desk,street,tram,chair}=makeRoom(tools)
@@ -25,6 +25,7 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
   const shader=createPrintShader()
   const {slideGeometry,slideMaterial,slideTuning,posterTuning,bookTuning}=shader
 
+  if(pause)await pause()
   const imac=group(0,0,-1.47,0,desk)
   const item=(x,z,a)=>group(x,.006,z,a,desk)
   const about=item(-2.26,1.23,.095)
@@ -43,6 +44,7 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
   obj(pen,red,0,0,.46,.067,.067,.09)
   obj(pen,dark,0,0,-.52,.064,.16,.064,tip,0,-Math.PI/2)
 
+  if(pause)await pause()
   const lightboxBase=item(-2.27,-.22,.035)
   const lightbox=makeLightbox(lightboxBase,covers,loader,r,tools,shader)
   const {slides,photos}=lightbox
@@ -50,8 +52,9 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
   if(experiments)makeExperiments(experiments,tools)
   const stereo=item(-2.33,-1.52,.09)
   const updateStereo=makeStereo(stereo,tools)
+  if(pause)await pause()
   const globe=item(2.28,-1.32,0)
-  const earth=makeGlobe(globe,tools)
+  const {earth,souvenir}=makeGlobe(globe,tools)
   const cat=optionalProps.cat?makeCat(tools,chair):null
   const display=makeIMac(imac)
   const finder=createFinderDisplay(loader,display,work)
@@ -73,6 +76,7 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
   obj(room,white,2.12,4.35,-3.101,1.615,2.335,.011)
   room.add(poster)
 
+  if(pause)await pause()
   const shelf=makeBookshelf(room,books,loader,tools,shader)
   const {jackets}=shelf
   const tuning=root.querySelector('#tuning')
@@ -89,6 +93,7 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
    if(assembly)batch(assembly)
   }
   batch(street,false)
+  if(pause)await pause()
   const notebook=makeNotebook(book,pen,posts)
 
   const anchors={
@@ -96,5 +101,5 @@ export function buildStudio(scene,r,root,{slides:covers,films,books,work,posts})
     music:stereo, travel:globe, lamp:lighting.lamp, cat, coffee:cup, mouse
   }
   return {anchors,book,notebook,display,finder,lightbox,poster,posterMaps,shelf,
-          lighting,tram,earth,cat,updateSteam,updateStereo,tune,slideTuning,posterTuning,bookTuning}
+          lighting,tram,souvenir,earth,cat,updateSteam,updateStereo,tune,slideTuning,posterTuning,bookTuning}
 }
