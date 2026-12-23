@@ -28,7 +28,7 @@ export default function BlogLayout({ post, relatedPosts }: BlogLayoutProps) {
             <div className="not-prose block my-8 -mx-8 sm:-mx-16 md:-mx-24">
               <Image
                 src={post.cover}
-                alt={post.title}
+                alt={post.coverAlt || post.title}
                 width={1200}
                 height={630}
                 className="w-full h-auto rounded-md"
