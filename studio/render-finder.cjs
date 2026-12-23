@@ -4,6 +4,14 @@ const path = require('node:path')
 
 async function launchBrowser() {
   if (process.env.CHROMIUM_PATH) return chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  // Vercel's build image lacks the shared libraries required by Playwright's browser.
+  if (process.env.VERCEL && process.platform === 'linux') {
+    const { default: serverless } = await import('@sparticuz/chromium')
+    return chromium.launch({
+      executablePath: await serverless.executablePath(),
+      args: serverless.args,
+    })
+  }
   try {
     return await chromium.launch()
   } catch (error) {
