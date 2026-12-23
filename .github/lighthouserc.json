@@ -2,6 +2,9 @@
   "ci": {
     "collect": {
       "numberOfRuns": 1,
+      "startServerCommand": "pnpm start",
+      "startServerReadyPattern": "Local:",
+      "url": ["http://127.0.0.1:3001/"],
       "settings": {
         "preset": "desktop",
         "chromeFlags": "--headless=new --disable-gpu"
