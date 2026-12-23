@@ -1,11 +1,13 @@
 # Copied from desktopofsamuel/mainframe/scripts/github/lighthouse.yml
+# Do not install this workflow on Mainframe.
 name: Local Lighthouse
-run-name: Lighthouse ${{ github.sha }} on the Mac
+run-name: Lighthouse ${{ github.event.pull_request.head.sha || github.sha }} on the Mac
 
 on:
   push:
     branches:
       - main
+  pull_request:
 
 permissions:
   contents: read
@@ -14,18 +16,29 @@ permissions:
   statuses: write
 
 concurrency:
-  group: local-lighthouse-main
+  group: local-lighthouse-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 
 jobs:
   lighthouse:
     if: >-
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-      && github.actor == github.repository_owner
+      github.actor == github.repository_owner
+      && (
+        (
+          github.event_name == 'push'
+          && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+        )
+        || (
+          github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        )
+      )
     runs-on: [self-hosted, macOS, ARM64, local-mba16]
     timeout-minutes: 20
     env:
-      SHA: ${{ github.sha }}
+      SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      EVENT_NAME: ${{ github.event_name }}
+      PR: ${{ github.event.pull_request.number }}
       CI: "true"
       HUSKY: "0"
 
@@ -39,26 +52,35 @@ jobs:
 
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
 
-      - name: Resolve production URL
+      - name: Resolve audit URL
         id: site
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           FALLBACK_URL: ${{ vars.LIGHTHOUSE_URL }}
         run: |
-          if [[ "$FALLBACK_URL" =~ ^https:// ]]; then
-            echo "url=$FALLBACK_URL" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            env_re='Preview'
+            kind=preview
+          else
+            if [[ "$FALLBACK_URL" =~ ^https:// ]]; then
+              echo "url=$FALLBACK_URL" >> "$GITHUB_OUTPUT"
+              echo "kind=production" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            env_re='Production'
+            kind=production
           fi
 
           resolve() {
-            gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$SHA&per_page=30" --jq '
-              [.[] | select(.environment | test("Production"; "i")) | .id] | .[]
+            gh api "repos/$GITHUB_REPOSITORY/deployments?sha=$SHA&per_page=30" --jq --arg env "$env_re" '
+              [.[] | select(.environment | test($env; "i")) | .id] | .[]
             ' | while read -r id; do
               [[ "$id" =~ ^[0-9]+$ ]] || continue
               gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '
@@ -72,11 +94,16 @@ jobs:
             url="$(resolve || true)"
             if [[ "$url" =~ ^https:// ]]; then
               echo "url=$url" >> "$GITHUB_OUTPUT"
+              echo "kind=$kind" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep 15
           done
-          echo "::error::No production URL for this commit. Set repository variable LIGHTHOUSE_URL or wait for the Vercel production deploy."
+          if [[ "$kind" == preview ]]; then
+            echo "::error::No preview URL for this PR head. Wait for the Vercel preview deploy."
+          else
+            echo "::error::No production URL for this commit. Set repository variable LIGHTHOUSE_URL or wait for the Vercel production deploy."
+          fi
           exit 1
 
       - name: Run Lighthouse CI
@@ -92,17 +119,18 @@ jobs:
         if: always() && hashFiles('.lighthouseci/**') != ''
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-${{ github.sha }}
+          name: lighthouse-${{ github.event.pull_request.number || github.sha }}
           path: .lighthouseci
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Publish status and update the merged PR comment
+      - name: Publish status and update the PR comment
         if: always() && !cancelled()
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.site.outputs.url }}
+          KIND: ${{ steps.site.outputs.kind }}
           LIGHTHOUSE: ${{ steps.lighthouse.outcome }}
         run: |
           run_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
@@ -117,7 +145,10 @@ jobs:
 
           gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$SHA"             -f state="$state" -f context=verify/lighthouse             -f description="Local Lighthouse: $result"             -f target_url="$run_url" >/dev/null
 
-          pr="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].number // empty' || true)"
+          pr="$PR"
+          if [[ ! "$pr" =~ ^[1-9][0-9]*$ ]]; then
+            pr="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].number // empty' || true)"
+          fi
 
           score() {
             local file="$1" key="$2"
@@ -131,9 +162,13 @@ jobs:
           {
             echo "$marker"
             printf '### Local Lighthouse · %s\n\n' "$result"
-            printf 'Tested merge commit `%s` · [Run details](%s)\n\n' "$SHA" "$run_url"
+            if [[ "$EVENT_NAME" == pull_request ]]; then
+              printf 'Tested PR head `%s` · [Run details](%s)\n\n' "$SHA" "$run_url"
+            else
+              printf 'Tested merge commit `%s` · [Run details](%s)\n\n' "$SHA" "$run_url"
+            fi
             if [[ -n "$URL" ]]; then
-              printf 'URL: %s\n\n' "$URL"
+              printf 'URL (%s): %s\n\n' "${KIND:-unknown}" "$URL"
             fi
             if [[ -n "$report" ]]; then
               printf '| Category | Score |\n| --- | --- |\n'
