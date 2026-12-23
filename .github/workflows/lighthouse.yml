@@ -115,15 +115,6 @@ jobs:
           test -f .github/lighthouserc.json
           npx --yes @lhci/cli@0.15.1 autorun --config=.github/lighthouserc.json --collect.url="$URL"
 
-      - name: Upload Lighthouse report
-        if: always() && hashFiles('.lighthouseci/**') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse-${{ github.event.pull_request.number || github.sha }}
-          path: .lighthouseci
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Publish status and update the PR comment
         if: always() && !cancelled()
         shell: bash
@@ -150,33 +141,51 @@ jobs:
             pr="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/pulls" --jq '.[0].number // empty' || true)"
           fi
 
-          score() {
-            local file="$1" key="$2"
-            jq -r --arg key "$key" '((.categories[$key].score // 0) * 100 | floor | tostring) + "%"' "$file"
-          }
           report="$(ls -t .lighthouseci/lhr-*.json 2>/dev/null | sed -n '1p' || true)"
+          if [[ "$EVENT_NAME" == pull_request ]]; then
+            tested="PR head"
+          else
+            tested="merge commit"
+          fi
 
           marker='<!-- local-lighthouse -->'
           body="$(mktemp)"
-          trap 'rm -f "$body"' EXIT
+          trap 'rm -f "$body" ; rm -rf .lighthouseci' EXIT
           {
             echo "$marker"
-            printf '### Local Lighthouse · %s\n\n' "$result"
-            if [[ "$EVENT_NAME" == pull_request ]]; then
-              printf 'Tested PR head `%s` · [Run details](%s)\n\n' "$SHA" "$run_url"
-            else
-              printf 'Tested merge commit `%s` · [Run details](%s)\n\n' "$SHA" "$run_url"
-            fi
+            printf '<h3>Local Lighthouse · %s</h3>\n' "$result"
+            printf '<p>Tested %s <code>%s</code> · <a href="%s">Run details</a></p>\n' "$tested" "$SHA" "$run_url"
             if [[ -n "$URL" ]]; then
-              printf 'URL (%s): %s\n\n' "${KIND:-unknown}" "$URL"
+              printf '<p>URL (%s): <a href="%s">%s</a></p>\n' "${KIND:-unknown}" "$URL" "$URL"
             fi
             if [[ -n "$report" ]]; then
-              printf '| Category | Score |\n| --- | --- |\n'
-              printf '| Performance | %s |\n' "$(score "$report" performance)"
-              printf '| Accessibility | %s |\n' "$(score "$report" accessibility)"
-              printf '| Best practices | %s |\n' "$(score "$report" best-practices)"
-              printf '| SEO | %s |\n' "$(score "$report" seo)"
-              printf '\nAccessibility and SEO below the floor fail the job. Performance and best practices warn only.\n'
+              jq -r '
+                def pct: ((. // 0) * 100 | floor | tostring) + "%";
+                def row($id; $label): "<tr><td>\($label)</td><td>\(.categories[$id].score | pct)</td></tr>";
+                "<table><thead><tr><th>Category</th><th>Score</th></tr></thead><tbody>"
+                + row("performance"; "Performance")
+                + row("accessibility"; "Accessibility")
+                + row("best-practices"; "Best practices")
+                + row("seo"; "SEO")
+                + "</tbody></table>"
+                + "<p>Accessibility and SEO below the floor fail the job. Performance and best practices warn only.</p>"
+                + (
+                    [
+                      .audits | to_entries[].value
+                      | select(.score != null and .score < 0.9)
+                      | select(.scoreDisplayMode == "numeric" or .scoreDisplayMode == "binary" or .scoreDisplayMode == "metricSavings")
+                      | {title, score}
+                    ]
+                    | sort_by(.score)
+                    | .[0:25]
+                    | if length == 0 then ""
+                      else
+                        "<details><summary>Audits under 90</summary><table><thead><tr><th>Audit</th><th>Score</th></tr></thead><tbody>"
+                        + (map("<tr><td>\(.title | @html)</td><td>\(.score | pct)</td></tr>") | join(""))
+                        + "</tbody></table></details>"
+                      end
+                  )
+              ' "$report"
             fi
           } > "$body"
           cat "$body" >> "$GITHUB_STEP_SUMMARY"
