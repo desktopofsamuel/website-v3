@@ -2,7 +2,16 @@
 @import "tw-animate-css";
 @import "react-loading-skeleton/dist/skeleton.css";
 @import "./walks.css";
-@import "./work-cd.css";
+
+@font-face {
+  font-family: "Mackinac";
+  src: url("/fonts/Mackinac-Book.woff2") format("woff2"),
+    url("/fonts/Mackinac-Book.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -215,19 +224,6 @@
     @apply bg-background text-foreground font-body;
   }
 
-  #scrollspy-nav {
-    scroll-target-group: auto;
-  }
-
-  #scrollspy-nav a:is(:target-current, .target-current) {
-    color: var(--color-primary-500);
-    font-weight: 700;
-  }
-
-  #scrollspy-nav li:has(a:is(:target-current, .target-current)) {
-    border-color: var(--color-primary-500);
-  }
-
   [data-scroll-content] :is(h2, h3)[id] {
     scroll-margin-top: 40vh;
   }
@@ -254,10 +250,10 @@
 
   @keyframes tickerWaveSlide {
     from {
-      transform: translateX(0);
+      transform: translateX(-32px);
     }
     to {
-      transform: translateX(-12.5%);
+      transform: translateX(0);
     }
   }
 
@@ -403,10 +399,19 @@ body {
   text-transform: none;
 }
 
+#scrollspy-nav li.active {
+  border-color: var(--color-primary-500);
+}
+
+#scrollspy-nav a[aria-current="location"] {
+  color: var(--color-primary-500);
+  font-weight: 700;
+}
+
 header nav a,
 [data-menu-item] a {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 p a:not(.no-underline),
@@ -435,3 +440,136 @@ html:has([data-scroll-pad-chapters]) {
     stroke-dashoffset: 0;
   }
 }
+
+/* Snapshot the viewport so long articles and short pages travel the same distance. */
+html { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { view-transition-name: route-page; }
+  .site-nav { view-transition-name: site-nav; }
+  .studio-shell[aria-hidden="true"] .site-nav { view-transition-name: none; }
+  /* Keep the pair on the way home — the loader shell would otherwise drop the name. */
+  html[data-vt="studio-in"] .studio-shell .site-nav { view-transition-name: site-nav; }
+
+  /* Compact studio pill ↔ full site header: one snapshot, clipped by the morphing box.
+   * Two snapshots stretch different radii into the same rect and the corners flip. */
+  ::view-transition-group(site-nav) {
+    z-index: 2;
+    overflow: clip;
+    background: var(--background);
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(.22,.8,.25,1);
+  }
+  html[data-vt="page"]::view-transition-group(site-nav) {
+    animation: none;
+  }
+  ::view-transition-image-pair(site-nav) {
+    animation: none;
+    isolation: none;
+  }
+  ::view-transition-old(site-nav),
+  ::view-transition-new(site-nav) {
+    animation: none;
+    mix-blend-mode: normal;
+    object-fit: none;
+    object-position: 50% 0;
+  }
+  /* Expand: keep the incoming full header. Shrink: keep the outgoing one. */
+  ::view-transition-old(site-nav) { display: none; }
+  html[data-vt="studio-in"]::view-transition-old(site-nav) { display: revert; }
+  html[data-vt="studio-in"]::view-transition-new(site-nav) { display: none; }
+
+  ::view-transition-old(route-page), ::view-transition-new(route-page) {
+    mix-blend-mode: normal;
+    animation: push-up 420ms cubic-bezier(.22,.8,.25,1) both;
+  }
+  ::view-transition-new(route-page) { animation-name: enter-bottom; }
+  html[data-direction="back"]::view-transition-old(route-page) { animation-name: push-down; }
+  html[data-direction="back"]::view-transition-new(route-page) { animation-name: enter-top; }
+}
+
+@keyframes push-down { to { transform: translateY(100%); } }
+@keyframes enter-top { from { transform: translateY(-100%); } }
+@keyframes push-up { to { transform: translateY(-100%); } }
+@keyframes enter-bottom { from { transform: translateY(100%); } }
+
+
+body:has(.studio-shell, [data-work-screen]) .transition-picker { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .transition-picker { view-transition-name: motion-picker; }
+  ::view-transition-group(motion-picker) { z-index: 3; animation: none; }
+  ::view-transition-old(motion-picker) { display: none; }
+  ::view-transition-new(motion-picker) { animation: none; }
+
+  /* Keep the outgoing viewport still and cover it with the incoming page. */
+  html[data-vt="page"][data-motion]:not([data-motion="push"])::view-transition-old(route-page) {
+    animation: none;
+  }
+  html[data-vt="page"][data-motion="fade"]::view-transition-new(route-page) {
+    animation: route-fade 210ms ease-out both;
+  }
+  html[data-vt="page"][data-motion="lift"]::view-transition-new(route-page) {
+    animation: route-lift 320ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  html[data-vt="page"][data-motion="wipe"]::view-transition-new(route-page) {
+    animation: route-reveal 380ms cubic-bezier(.65,0,.25,1) both;
+  }
+  html[data-direction="back"] {
+    --route-offset: -22px;
+    --route-inset: 0 0 100%;
+  }
+}
+
+@keyframes route-fade { from { opacity: 0; } }
+@keyframes route-lift {
+  from { opacity: 0; transform: translateY(var(--route-offset, 22px)); }
+}
+@keyframes route-reveal {
+  from { clip-path: inset(var(--route-inset, 100% 0 0)); }
+  to { clip-path: inset(0); }
+}
+
+/* Finder occupies the screen we entered. Keep the studio header in place. */
+body:has([data-work-screen][data-mode="finder"]) .site-nav {
+  --gap: max(12px, (100% - 940px) / 2);
+  position: fixed;
+  inset: max(12px,env(safe-area-inset-top)) var(--gap) auto;
+  border-radius: 14px;
+  box-shadow: 0 3px 18px #321e1026;
+}
+body:has([data-work-screen][data-mode="finder"]) .site-nav > div { padding: 12px 18px; }
+@media (min-width:768px) {
+  body:has([data-work-screen][data-mode="finder"]) .site-nav { display:flex;align-items:center;justify-content:space-between }
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > div {border:0;padding-block:16px}
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > nav {padding-inline:18px;border:0}
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > div > div,
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > nav button {display:none}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  html[data-vt="imac"] {view-transition-name:studio-display}
+  html[data-vt="imac"] .studio-views {view-transition-name:studio-views}
+  html[data-vt="imac"] .studio-home.immersive .studio-dock {
+    view-transition-name:studio-controls;
+    backdrop-filter:none;
+  }
+  ::view-transition-old(studio-views),::view-transition-old(studio-controls) {
+    animation: hide-controls 140ms ease-out both;
+  }
+  ::view-transition-group(studio-display) {z-index:0}
+  ::view-transition-old(studio-display) {
+    transform-origin:var(--display-center);
+    animation:approach-display 650ms cubic-bezier(.42,0,.18,1) both;
+    mix-blend-mode:normal;
+  }
+  ::view-transition-new(studio-display) {
+    animation:hide-controls 175ms 600ms ease-in-out reverse both;
+    mix-blend-mode:normal;
+  }
+  html[data-vt="imac"]::view-transition-old(site-nav) {animation:none;opacity:0}
+  html[data-vt="imac"]::view-transition-new(site-nav) {animation:none}
+}
+@keyframes hide-controls {to{opacity:0}}
+@keyframes approach-display {to{transform:var(--display-zoom)}}

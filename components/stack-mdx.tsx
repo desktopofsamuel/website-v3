@@ -1,5 +1,3 @@
-"use client";
-
 import AppCardBase from "@/components/AppCardBase";
 import Link from "@/components/AppLink";
 import MDXContent from "@/components/mdx-components";
@@ -17,6 +15,7 @@ export function Tool({ title, href, children }: ToolProps) {
     <AppCardBase title="">
       {Icon ? (
         <div className="py-4 flex items-center justify-start text-foreground">
+          {/* eslint-disable-next-line react-hooks/static-components -- Lookup returns a module-level icon. */}
           <Icon aria-hidden />
         </div>
       ) : null}

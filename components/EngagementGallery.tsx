@@ -1,7 +1,5 @@
-"use client";
-
 import Image, { StaticImageData } from "next/image";
-import Gallery, { useGallery } from "@/components/Gallery";
+import Gallery, { GalleryButton } from "@/components/Gallery";
 import type { LightboxItem } from "@/components/Lightbox";
 
 type Engagement = {
@@ -32,7 +30,6 @@ export default function EngagementGallery({
 }
 
 function EngagementRows({ engagements }: { engagements: Engagement[] }) {
-  const { open } = useGallery();
   return (
     <div>
       {engagements.map((event, i) => (
@@ -45,11 +42,8 @@ function EngagementRows({ engagements }: { engagements: Engagement[] }) {
           }`}
         >
           <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6 items-start">
-            <button
+            <GalleryButton index={i}
               className="aspect-[16/10] rounded-md overflow-hidden bg-lift w-full cursor-zoom-in"
-              onClick={(e) =>
-                open(i, e.currentTarget.getBoundingClientRect())
-              }
               aria-label={`View photo: ${event.title}`}
             >
               <Image
@@ -58,7 +52,7 @@ function EngagementRows({ engagements }: { engagements: Engagement[] }) {
                 className="w-full h-full object-cover grayscale hover:grayscale-0 transition-[filter] duration-700 ease-in-out"
                 placeholder="blur"
               />
-            </button>
+            </GalleryButton>
             <div>
               <div className="font-body text-xl tracking-tight text-foreground mb-1">
                 {event.title}

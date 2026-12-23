@@ -1,6 +1,4 @@
-"use client";
-
-import { useMDXComponent } from "next-contentlayer2/hooks";
+import { getMDXComponent } from "next-contentlayer2/hooks";
 import Image from "next/image";
 import { cn } from "@/components/lib/utils";
 import SectionTitle from "@/components/mdx/SectionTitle";
@@ -98,7 +96,7 @@ type BlogMDXContentProps = {
 };
 
 export default function BlogMDXContent({ code }: BlogMDXContentProps) {
-  const MDXComponent = useMDXComponent(code);
+  const MDXComponent = getMDXComponent(code);
 
   return (
     <article
@@ -128,6 +126,7 @@ export default function BlogMDXContent({ code }: BlogMDXContentProps) {
         "dark:prose-invert",
       )}
     >
+      {/* eslint-disable-next-line react-hooks/static-components -- Contentlayer compiles a server-only component per document. */}
       <MDXComponent components={blogMdxComponents} />
     </article>
   );

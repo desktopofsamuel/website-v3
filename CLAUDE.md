@@ -19,7 +19,6 @@
    - **Spotify Integration**: Real-time music data (currently playing, top tracks, top artists)
    - **Reading List**: RSS feed integration for books via Oku
    - **Film Reviews**: Letterboxd RSS feed integration
-   - **External APIs**: Airtable integration for dynamic content
 
 3. **Interactive Elements**
    - **Scroll-based Photo Gallery**: Parallax-style photo scrolling on homepage
@@ -65,7 +64,6 @@
 
 **External Integrations**
 - **Spotify Web API**: Music data integration
-- **Airtable**: Dynamic content management
 - **RSS Parsers**: Book and film data
 - **Google Analytics**: Analytics tracking
 
@@ -89,9 +87,6 @@
 /api/top-artists.js         // Spotify top artists
 /api/books.js              // RSS feed from Oku
 /api/films.js              // RSS feed from Letterboxd
-/api/uses-apps.js          // Airtable data
-/api/uses-gadgets.js       // Airtable data
-/api/resources-career.js    // Career resources
 ```
 
 #### Component Architecture
@@ -137,7 +132,6 @@ CardFilms.tsx       // Film reviews display
 #### 4. External Data Integration
 - **Spotify API**: OAuth flow with refresh tokens
 - **RSS parsing**: Real-time content from external services
-- **Airtable integration**: Dynamic content management
 - **Error handling**: Graceful fallbacks for API failures
 
 ### Development Setup
@@ -153,10 +147,6 @@ CardFilms.tsx       // Film reviews display
 SPOTIFY_CLIENT_ID=
 SPOTIFY_CLIENT_SECRET=
 SPOTIFY_REFRESH_TOKEN=
-
-# Airtable
-AIRTABLE_API_KEY=
-AIRTABLE_BASE_ID=
 
 # Analytics
 NEXT_PUBLIC_MEASUREMENT_ID=

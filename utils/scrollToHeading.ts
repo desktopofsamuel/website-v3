@@ -30,7 +30,7 @@ function getIdealScrollTop(element: Element): number {
 
 export function getScrollTopForHeading(element: Element): number {
   const idealTop = getIdealScrollTop(element);
-  return Math.min(Math.max(0, idealTop), getMaxScrollY());
+  return Math.min(Math.max(0, Math.ceil(idealTop)), getMaxScrollY());
 }
 
 export function scrollToHeadingAtReadingLine(

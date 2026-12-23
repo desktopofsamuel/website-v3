@@ -61,7 +61,7 @@ export default function RecsPage() {
               Cities I haven&apos;t walked you through yet.
             </h2>
           </header>
-          <PhotoIndexCards photos={leftoverPhotos} layout="spine" />
+          <PhotoIndexCards photos={leftoverPhotos} />
         </section>
       ) : null}
     </div>

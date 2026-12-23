@@ -32,7 +32,7 @@ export default function WorkListPage() {
           <>
             Selected websites and apps showcase since 2015.{" "}
             <Link href="/work" className="underline underline-offset-2">
-              Cover flow
+              iMac view
             </Link>
           </>
         }

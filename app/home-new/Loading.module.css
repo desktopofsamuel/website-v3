@@ -1,0 +1,33 @@
+@property --studio-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.drawing {
+  animation: draw 5s cubic-bezier(0.12, 0.65, 0.18, 1) both;
+}
+
+.ink {
+  stroke-dashoffset: calc(100 - var(--studio-progress));
+}
+
+.pen {
+  translate: 6px 0;
+  offset-path: path("M12 58 Q68 56 112 58 T206 58") view-box;
+  offset-distance: calc(var(--studio-progress) * 1%);
+  offset-anchor: 0 0;
+  offset-rotate: 0deg;
+}
+
+@keyframes draw {
+  from { --studio-progress: 0; }
+  to { --studio-progress: 94; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawing {
+    animation: none;
+    --studio-progress: 65;
+  }
+}

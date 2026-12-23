@@ -6,8 +6,8 @@ const NextPrev = ({
   prevPost,
   nextPost,
 }: {
-  nextPost: Work;
-  prevPost: Work;
+  nextPost?: Work;
+  prevPost?: Work;
 }) => {
   return (
     <div className="my-16">

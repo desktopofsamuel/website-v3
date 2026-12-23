@@ -1,7 +1,7 @@
 import { Post } from "contentlayer/generated";
 import dayjs from "dayjs";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/components/AppLink";
 import AppListBlog from "@/components/AppListBlog";
 import AppNavBar from "@/components/AppNavBar";
 import AppFooter from "@/components/AppFooter";

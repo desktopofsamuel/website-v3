@@ -1,16 +1,15 @@
 "use client";
 import React, { useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import AppFooter from "@/components/AppFooter";
-import { isWorkCdSurface } from "@/lib/work-cd/path";
 
 type FooterRevealProps = {
+  footer: React.ReactNode;
   children: React.ReactNode;
 };
 
-export default function FooterReveal({ children }: FooterRevealProps) {
+export default function FooterReveal({ children, footer }: FooterRevealProps) {
   const pathname = usePathname();
-  const hideFooter = isWorkCdSurface(pathname);
+  const hideFooter = pathname === "/work";
   const wrapperRef = useRef<HTMLDivElement>(null);
   const footerRef = useRef<HTMLDivElement>(null);
   const lastHeightRef = useRef(0);
@@ -69,7 +68,7 @@ export default function FooterReveal({ children }: FooterRevealProps) {
         className="invisible fixed bottom-0 left-0 z-0 w-full overflow-hidden rounded-t-2xl"
         aria-hidden="false"
       >
-        <AppFooter />
+        {footer}
       </div>
       )}
     </>

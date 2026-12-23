@@ -3,10 +3,10 @@
 import { useRef, useEffect } from "react";
 import Image from "next/image";
 import AppLink from "@/components/AppLink";
-import { Photo } from "contentlayer/generated";
+import type { Photo } from "contentlayer/generated";
 
 type PhotoScrollGalleryProps = {
-  photos: Photo[];
+  photos: Pick<Photo, "slug" | "title" | "cover">[];
 };
 
 export default function PhotoScrollGallery({ photos }: PhotoScrollGalleryProps) {

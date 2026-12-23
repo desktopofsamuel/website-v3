@@ -6,6 +6,12 @@ export function applyColorScheme(scheme: ColorScheme) {
   if (meta) meta.setAttribute("content", scheme);
 }
 
+export function saveColorScheme(scheme: ColorScheme) {
+  localStorage.setItem("theme", scheme);
+  applyColorScheme(scheme);
+  window.dispatchEvent(new Event("themechange"));
+}
+
 export function schemeFromStoredTheme(stored: string | null): ColorScheme {
   return stored === "light" ? "light" : "dark";
 }

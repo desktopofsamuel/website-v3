@@ -32,7 +32,9 @@ export default function WalkMap({
   const markersRef = useRef<import("leaflet").Marker[]>([]);
   const lineRef = useRef<import("leaflet").Polyline | null>(null);
   const onMarkerClickRef = useRef(onMarkerClick);
-  onMarkerClickRef.current = onMarkerClick;
+  useEffect(() => {
+    onMarkerClickRef.current = onMarkerClick;
+  }, [onMarkerClick]);
 
   useEffect(() => {
     const el = containerRef.current;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { watchNowPlaying, type NowPlaying } from "@/lib/now-playing";
 
 const TICKER_WAVE_PATH = Array.from({ length: 8 }, (_, i) => {
   const x = i * 32;
@@ -14,11 +15,8 @@ const BASE_HELLO_MESSAGES = [
   "Crafting bespoke experiences since 2015",
 ];
 
-const NOW_PLAYING_POLL_MS = 30_000;
 const HK_TIME_POLL_MS = 30_000;
 const MESSAGE_ROTATE_MS = 3_000;
-
-type NowPlaying = { title: string; artist: string } | null;
 
 /** Hong Kong wall time + 24h hour for time-of-day-aware copy. */
 function getHongKongTime(date: Date): { display: string; hour24: number } {
@@ -90,40 +88,7 @@ export default function NavTicker({ temperature }: NavTickerProps) {
     return () => window.clearInterval(id);
   }, []);
 
-  // Poll /api/currently-playing periodically — the API route is no-cache so each
-  // call is fresh. Updates `nowPlaying` state and re-derives the rotation list.
-  useEffect(() => {
-    let cancelled = false;
-
-    const tick = async () => {
-      try {
-        const res = await fetch("/api/currently-playing", {
-          cache: "no-store",
-        });
-        if (!res.ok || cancelled) return;
-        const data = (await res.json()) as {
-          isPlaying?: boolean;
-          title?: string;
-          artist?: string;
-        };
-        if (cancelled) return;
-        if (data.isPlaying && data.title && data.artist) {
-          setNowPlaying({ title: data.title, artist: data.artist });
-        } else {
-          setNowPlaying(null);
-        }
-      } catch {
-        if (!cancelled) setNowPlaying(null);
-      }
-    };
-
-    tick();
-    const pollId = window.setInterval(tick, NOW_PLAYING_POLL_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(pollId);
-    };
-  }, []);
+  useEffect(() => watchNowPlaying(setNowPlaying), []);
 
   const messages = useMemo(() => {
     const next = [...BASE_HELLO_MESSAGES];
@@ -166,7 +131,7 @@ export default function NavTicker({ temperature }: NavTickerProps) {
       >
         <defs>
           <clipPath id="ticker-wave-clip">
-            <rect x="0" y="0" width="176" height="12" />
+            <rect x="0" y="0" width="200" height="12" />
           </clipPath>
         </defs>
         <g clipPath="url(#ticker-wave-clip)">
@@ -180,7 +145,7 @@ export default function NavTicker({ temperature }: NavTickerProps) {
           />
         </g>
         <path
-          d="M168,6 C176,1 176,11 184,6 C192,1 192,11 200,6 M196.3,11.4 L200,6 L193.5,7"
+          d="M200 6 H204 M199 1.5 L204 6 L199 10.5"
           stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"

@@ -11,7 +11,7 @@ export default function AppFooter() {
           Let&apos;s{" "}
           <AnnotatedText
             type="underline"
-            color="#000"
+            color="#fff"
             trigger="page-end"
             className="whitespace-nowrap"
           >
@@ -19,7 +19,7 @@ export default function AppFooter() {
           </AnnotatedText>
           .
         </h2>
-        <p className="font-body text-base max-w-[44ch] mb-8 text-accent-foreground/75">
+        <p className="font-body text-base text-pretty max-w-[44ch] mb-8 text-accent-foreground/75">
           I am excited for new opportunities. Let&apos;s talk about working
           together.
         </p>

@@ -2,7 +2,7 @@
 import * as T from 'three'
 import sheet from './tram-120.png'
 
-const map = new T.TextureLoader().load(sheet)
+const map = new T.TextureLoader().load(sheet.src ?? sheet)
 map.colorSpace = T.SRGBColorSpace
 map.anisotropy = 4
 const finish = new T.MeshStandardMaterial({

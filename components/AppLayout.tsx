@@ -1,5 +1,7 @@
 import AppNavBar from "@/components/AppNavBar";
+import AppFooter from "@/components/AppFooter";
 import FooterReveal from "@/components/FooterReveal";
+import PageScene from "@/components/PageScene";
 
 type AppLayoutProps = {
   children: React.ReactNode;
@@ -25,9 +27,11 @@ async function fetchHongKongTemperature(): Promise<number | null> {
 export default async function AppLayout({ children }: AppLayoutProps) {
   const temperature = await fetchHongKongTemperature();
   return (
-    <FooterReveal>
+    <FooterReveal footer={<AppFooter />}>
       <AppNavBar temperature={temperature} />
-      <main className="relative min-h-0 w-full flex-1">{children}</main>
+      <main className="relative min-h-0 w-full flex-1">
+        <PageScene>{children}</PageScene>
+      </main>
     </FooterReveal>
   );
 }

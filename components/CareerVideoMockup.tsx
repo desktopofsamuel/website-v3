@@ -67,6 +67,7 @@ export default function CareerVideoMockup({
   const [panelOpen, setPanelOpen] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Read local preview settings after hydration to match the server markup.
     setTweak(loadTweak());
   }, []);
 

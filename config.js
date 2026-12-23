@@ -31,13 +31,5 @@ module.exports = {
       label: "Photo",
       href: "/photo",
     },
-    {
-      label: "Walks",
-      href: "/walks",
-    },
-    {
-      label: "Recs",
-      href: "/recs",
-    },
   ],
 };

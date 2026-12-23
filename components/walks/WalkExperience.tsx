@@ -56,15 +56,17 @@ function useDarkClass() {
 
 export default function WalkExperience({ walk }: WalkExperienceProps) {
   const isDesktop = useIsDesktop();
+  return <WalkView key={walk.slug + isDesktop} walk={walk} isDesktop={isDesktop} />;
+}
+
+function WalkView({ walk, isDesktop }: WalkExperienceProps & { isDesktop: boolean }) {
   const reduceMotion = usePrefersReducedMotion();
   const dark = useDarkClass();
   const listRef = useRef<HTMLDivElement>(null);
   const deckRef = useRef<HTMLDivElement>(null);
-  const [activeStopId, setActiveStopId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setActiveStopId(isDesktop ? null : walk.stops[0]?.id ?? null);
-  }, [isDesktop, walk.slug, walk.stops]);
+  const [activeStopId, setActiveStopId] = useState<string | null>(
+    isDesktop ? null : walk.stops[0]?.id ?? null
+  );
 
   useEffect(() => {
     if (!isDesktop) return;

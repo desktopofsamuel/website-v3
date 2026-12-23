@@ -1,6 +1,4 @@
-"use client";
-
-import { useMDXComponent } from "next-contentlayer2/hooks";
+import { getMDXComponent } from "next-contentlayer2/hooks";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/lib/utils";
@@ -148,13 +146,14 @@ type MDXContentProps = {
 };
 
 export default function MDXContent({ code, components, className }: MDXContentProps) {
-  const MDXComponent = useMDXComponent(code);
+  const MDXComponent = getMDXComponent(code);
   const merged = components
     ? { ...mdxComponents, ...components }
     : mdxComponents;
 
   return (
     <div className={cn("prose prose-lg max-w-none prose-headings:text-foreground dark:prose-invert", className)}>
+      {/* eslint-disable-next-line react-hooks/static-components -- Contentlayer compiles a server-only component per document. */}
       <MDXComponent components={merged} />
     </div>
   );
