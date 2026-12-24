@@ -336,7 +336,7 @@ export default function AboutPage() {
           Let&apos;s{" "}
           <AnnotatedText
             type="highlight"
-            color="var(--color-accent)"
+            color="color-mix(in srgb, var(--color-accent) 20%, transparent)"
             className="whitespace-nowrap"
           >
             connect
