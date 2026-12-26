@@ -41,6 +41,9 @@ A few years ago I did a pattern study for a revamp, and the question looked tiny
 
 The pattern is everywhere. Kickstarter, downloads, onboarding checklists, and XP bars are completion: filling means you are getting somewhere. Health, mana, battery, and free trials are depletion: the thing is a resource, so it drains. Storage is the awkward cousin. It fills, but filling is the warning.
 
+![Seven product usage bars from Mobbin: Ahead showing 94% remaining with a refresh timer, Lindy showing credits remaining, Mintlify showing credits used with a 50% alert threshold, Unify showing 385 / 500 used and a trial end date, Sprig showing an over-limit 31 / 25 responses bar, Base44 showing both credits used and available, and Google Drive showing storage used](/static/progress-bars-patterns-masonry.png)
+_The same horizontal bar, used in different ways: depletion, completion, a threshold, a trial end, storage fill, and an over-limit bar. Screenshots via Mobbin._
+
 There is almost no writing on which direction to pick. The only thread I found that argues it is on [UX Stack Exchange](https://ux.stackexchange.com/questions/117252/progress-when-should-i-go-from-100-to-0-or-vice-versa):
 
 > A progress-bar in UX has one simple feature, show progress to a user. Progress is a forward motion/movement.
@@ -82,6 +85,12 @@ A completion bar starts the month empty. Technically correct, emotionally weird 
 So the real design choice is not left-to-right vs right-to-left. It is: are we celebrating consumption, or protecting the remainder?
 
 ## Claude and Cursor fill, ChatGPT talks in remaining
+
+![ChatGPT on iOS, Usage and limits, showing Agentic usage limit at 0% remaining and Resets Wed 4:35 PM](/static/progress-bars-chatgpt-usage.png)
+_ChatGPT on iOS talks in remaining: 0% remaining, with the reset written under the bar. Screenshot via Mobbin._
+
+![Claude on the web, Settings then Usage, showing Current session at 0% used and Weekly limits at 21% used with Resets Tue 5:00 AM](/static/progress-bars-claude-usage.png)
+_Claude on the web fills toward the cap: 0% used for the current session, and 21% used for the weekly limit, with the reset beside it. Screenshot via Mobbin._
 
 - **Claude** treats usage as something you consume. Settings → Usage shows how much of the five-hour session and weekly limits you have *used*. The bar fills toward the cap, and reset sits next to it as a countdown.
 - **Cursor** is in the same camp, with more surfaces. Plan & Usage talks in "used", like "16% used". The agent window has a ring that fills as you burn the plan, plus a second ring for this chat's context window.
