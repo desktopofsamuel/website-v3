@@ -265,13 +265,13 @@ export default function PhotoShell() {
     setPhotoFiles(files);
   }, [selectedFile, frontmatter, intro, gridItems, loadPhotoFiles]);
 
-  useEffect(() => {
-    if (gridItems.length === 0) return;
-    setFrontmatter((current) => {
-      if (current.cover) return current;
-      return { ...current, cover: suggestCover(gridItems) };
-    });
-  }, [gridItems]);
+  const [previousGrid, setPreviousGrid] = useState(gridItems);
+  if (gridItems !== previousGrid) {
+    setPreviousGrid(gridItems);
+    if (gridItems.length && !frontmatter.cover) {
+      setFrontmatter({ ...frontmatter, cover: suggestCover(gridItems) });
+    }
+  }
 
   const handleCanvasDrop = useCallback(
     (event: React.DragEvent, targetIndex?: number) => {

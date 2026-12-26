@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "next-view-transitions";
 
 type AppLinkProps = {
   href: string;
@@ -8,6 +8,8 @@ type AppLinkProps = {
   target?: "_blank" | "_self";
   title?: string;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
+  "aria-current"?: "page" | "step" | "location" | "date" | "time" | "true" | "false";
+  "aria-label"?: string;
 };
 
 function AppLink({
@@ -21,14 +23,15 @@ function AppLink({
   ...rest
 }: AppLinkProps) {
   const internal = /^\/(?!\/)/.test(href);
-  
+
   if (internal) {
     return (
-      <Link 
+      <Link
         href={href}
         className={className}
         style={style}
         title={title}
+        data-app-link=""
         onClick={onClick}
         {...rest}
       >
@@ -36,7 +39,7 @@ function AppLink({
       </Link>
     );
   }
-  
+
   return (
     <a
       href={href}
@@ -54,4 +57,4 @@ function AppLink({
 }
 
 export default AppLink;
-export { AppLink as Link }; 
+export { AppLink as Link };

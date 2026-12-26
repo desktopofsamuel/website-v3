@@ -1,6 +1,4 @@
-"use client";
-
-import { useMDXComponent } from "next-contentlayer2/hooks";
+import { getMDXComponent } from "next-contentlayer2/hooks";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/lib/utils";
@@ -46,7 +44,7 @@ const mdxComponents = {
     <h3 {...props} className="font-heading text-xl font-bold mt-4 mb-2" />
   ),
   p: (props: any) => (
-    <p {...props} className="text-lg mb-8 leading-loose tracking-normal text-secondarytext" />
+    <p {...props} className="text-lg mb-8 leading-loose tracking-normal text-muted-foreground" />
   ),
   ul: (props: any) => (
     <ul {...props} className="list-disc list-inside mb-8 space-y-1" />
@@ -55,7 +53,7 @@ const mdxComponents = {
     <ol {...props} className="list-decimal list-inside mb-8 space-y-1" />
   ),
   li: (props: any) => (
-    <li {...props} className="text-lg mb-2 leading-loose tracking-normal text-secondarytext" />
+    <li {...props} className="text-lg mb-2 leading-loose tracking-normal text-muted-foreground" />
   ),
   blockquote: (props: any) => (
     <blockquote {...props} className="border-l-4 border-gray-300 pl-4 italic my-4" />
@@ -66,9 +64,7 @@ const mdxComponents = {
   pre: (props: any) => (
     <pre {...props} className="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto my-4" />
   ),
-  a: (props: any) => (
-    <a {...props} className="text-primary-500 hover:text-primary-600 no-underline border-b-1 pb-0.5 border-primary-500" />
-  ),
+  a: (props: any) => <a {...props} />,
   strong: (props: any) => (
     <strong {...props} className="font-bold" />
   ),
@@ -146,16 +142,18 @@ type MDXContentProps = {
   code: string;
   /** Per-call overrides merged on top of the default site components map. */
   components?: Record<string, React.ComponentType<any>>;
+  className?: string;
 };
 
-export default function MDXContent({ code, components }: MDXContentProps) {
-  const MDXComponent = useMDXComponent(code);
+export default function MDXContent({ code, components, className }: MDXContentProps) {
+  const MDXComponent = getMDXComponent(code);
   const merged = components
     ? { ...mdxComponents, ...components }
     : mdxComponents;
 
   return (
-    <div className="prose prose-lg max-w-none prose-headings:text-foreground dark:prose-invert">
+    <div className={cn("prose prose-lg max-w-none prose-headings:text-foreground dark:prose-invert", className)}>
+      {/* eslint-disable-next-line react-hooks/static-components -- Contentlayer compiles a server-only component per document. */}
       <MDXComponent components={merged} />
     </div>
   );

@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "react-loading-skeleton/dist/skeleton.css";
+@import "./walks.css";
+
+@font-face {
+  font-family: "Mackinac";
+  src: url("/fonts/Mackinac-Book.woff2") format("woff2"),
+    url("/fonts/Mackinac-Book.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -20,14 +31,19 @@
   --breakpoint-xl: 1280px;
   --breakpoint-2xl: 1536px;
 
-  /* ── Font Families ──
-   * Switzer Variable for everything; Space Mono for code.
-   * Swap typeface in one place by editing --font-heading / --font-body.
+  /* ── Typefaces (faces only — do not use in components) ── */
+  /* --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif; */
+  --font-serif: "Mackinac", Georgia, "Times New Roman", serif;
+  --font-switzer: var(--font-switzer-face), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  /* ── Semantic roles (use these in components) ──
+   * Swap a role's face here; calibration lives on .font-heading / .font-body /
+   * .font-eyebrow below. Components should not name a typeface.
    */
-  --font-heading: var(--font-switzer), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  --font-body: var(--font-switzer), -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-heading: var(--font-serif);
+  --font-body: var(--font-serif);
+  --font-eyebrow: var(--font-switzer);
   --font-mono: var(--font-space-mono), ui-monospace, "Cascadia Code",
     "Source Code Pro", Menlo, Consolas, monospace;
 
@@ -46,8 +62,11 @@
   --text-8xl: 6rem;
   --text-9xl: 8rem;
 
-  /* ── Font Weights ── */
-  --font-weight-hairline: 100;
+  /* ── Font Weights ──
+   * Original scale kept commented. This branch uses 300 everywhere except
+   * heading/body (Mackinac book is 400).
+   */
+  /* --font-weight-hairline: 100;
   --font-weight-thin: 200;
   --font-weight-light: 300;
   --font-weight-normal: 400;
@@ -55,7 +74,16 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
-  --font-weight-black: 900;
+  --font-weight-black: 900; */
+  --font-weight-hairline: 300;
+  --font-weight-thin: 300;
+  --font-weight-light: 300;
+  --font-weight-normal: 300;
+  --font-weight-medium: 300;
+  --font-weight-semibold: 300;
+  --font-weight-bold: 300;
+  --font-weight-extrabold: 300;
+  --font-weight-black: 300;
 
   /* ── Tracking ── */
   --tracking-tighter: -0.05em;
@@ -114,11 +142,13 @@
   --color-surface: oklch(100% 0 0);
   --color-lift: var(--color-yellow-200);
 
-  --color-text-primary: var(--color-yellow-900);
-  --color-text-secondary: var(--color-yellow-700);
-  --color-text-tertiary: var(--color-primary-800);
-  --color-text-muted: oklch(55.6% 0 0);
   --color-muted-foreground: oklch(55.6% 0 0);
+
+  /* ── Card label dots (washed cream hues) ── */
+  --color-dot-blue: oklch(72% 0.07 230);
+  --color-dot-orange: oklch(72% 0.12 55);
+  --color-dot-green: oklch(68% 0.09 150);
+  --color-dot-red: oklch(68% 0.12 25);
 
   --color-accent: var(--color-primary-500);
   --color-accent-hover: var(--color-primary-600);
@@ -135,11 +165,6 @@
   /* ── Skeleton (achromatic — not warm yellow lift/border) ── */
   --color-skeleton-base: oklch(86% 0 0);
   --color-skeleton-highlight: oklch(92% 0 0);
-
-  /* ── Legacy aliases (soft migration — remove once consumers update) ── */
-  --color-primarytext: var(--color-text-primary);
-  --color-secondarytext: var(--color-text-secondary);
-  --color-tertiarytext: var(--color-text-tertiary);
 }
 
 /* ── Dark Mode — Editorial Black ── */
@@ -149,10 +174,6 @@
   --color-surface: #000;
   --color-lift: rgb(22, 22, 22);
 
-  --color-text-primary: #fff;
-  --color-text-secondary: rgb(111, 111, 111);
-  --color-text-tertiary: rgb(111, 111, 111);
-  --color-text-muted: rgb(111, 111, 111);
   --color-muted-foreground: rgb(111, 111, 111);
 
   --color-accent: var(--color-primary-400);
@@ -167,10 +188,13 @@
 
   --color-skeleton-base: rgb(38, 38, 38);
   --color-skeleton-highlight: rgb(73, 73, 73);
+}
 
-  --color-primarytext: var(--color-text-primary);
-  --color-secondarytext: var(--color-text-secondary);
-  --color-tertiarytext: var(--color-text-tertiary);
+/* Unlayered: library CSS sets --base-color: #ebebeb on .react-loading-skeleton,
+ * which always beats @layer base. Keep this after the import so theme tokens win. */
+.react-loading-skeleton {
+  --base-color: var(--color-skeleton-base);
+  --highlight-color: var(--color-skeleton-highlight);
 }
 
 @layer base {
@@ -184,17 +208,26 @@
     scrollbar-gutter: stable;
   }
 
+  :root {
+    color-scheme: light dark;
+
+    &:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+
+    &:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+  }
+
   body {
     @apply bg-background text-foreground font-body;
   }
 
-  .dark {
-    color-scheme: dark;
+  [data-scroll-content] :is(h2, h3)[id] {
+    scroll-margin-top: 40vh;
   }
 
-  .font-heading {
-    @apply tracking-tight;
-  }
 
   .diagonal {
     width: 100%;
@@ -208,28 +241,19 @@
     );
   }
 
-  /* Long curvy line that loops, masked from currentColor so it adapts to theme */
-  .wave-line {
-    background-color: currentColor;
-    -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 12'%3E%3Cpath d='M0,6 C8,1 8,11 16,6 C24,1 24,11 32,6' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    -webkit-mask-repeat: repeat-x;
-    -webkit-mask-size: 32px 12px;
-    -webkit-mask-position: 0 center;
-    mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 12'%3E%3Cpath d='M0,6 C8,1 8,11 16,6 C24,1 24,11 32,6' stroke='black' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    mask-repeat: repeat-x;
-    mask-size: 32px 12px;
-    mask-position: 0 center;
-    animation: waveSlide 1.6s linear infinite;
+  /* Nav ticker: looping sine wave, arrow stays put at the tip */
+  .ticker-wave-slide {
+    transform-box: fill-box;
+    transform-origin: 0 0;
+    animation: tickerWaveSlide 1.6s linear infinite;
   }
 
-  @keyframes waveSlide {
+  @keyframes tickerWaveSlide {
     from {
-      -webkit-mask-position: 0 center;
-      mask-position: 0 center;
+      transform: translateX(-32px);
     }
     to {
-      -webkit-mask-position: -32px center;
-      mask-position: -32px center;
+      transform: translateX(0);
     }
   }
 
@@ -249,18 +273,12 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .wave-line {
+    .ticker-wave-slide {
       animation: none;
     }
     .message-rotate {
       animation: none;
     }
-  }
-
-  /* react-loading-skeleton — neutral gray, theme-aware */
-  .react-loading-skeleton {
-    --base-color: var(--color-skeleton-base);
-    --highlight-color: var(--color-skeleton-highlight);
   }
 
   /* Bento Grid Styles - CSS Grid for Swapy */
@@ -346,3 +364,212 @@
     @apply w-full h-auto rounded-lg my-4;
   }
 }
+
+/* ── Type roles: face + calibration. Components only pick a role. ── */
+html,
+body {
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+
+* {
+  font-weight: inherit;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+}
+
+.font-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.75;
+}
+
+.font-eyebrow {
+  font-family: var(--font-eyebrow);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#scrollspy-nav li.active {
+  border-color: var(--color-primary-500);
+}
+
+#scrollspy-nav a[aria-current="location"] {
+  color: var(--color-primary-500);
+  font-weight: 700;
+}
+
+header nav a,
+[data-menu-item] a {
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+p a:not(.no-underline),
+li a:not(.no-underline),
+blockquote a:not(.no-underline),
+.prose a:not(.no-underline) {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+}
+
+p a:not(.no-underline):hover,
+li a:not(.no-underline):hover,
+blockquote a:not(.no-underline):hover,
+.prose a:not(.no-underline):hover {
+  color: var(--color-muted-foreground);
+}
+
+html:has([data-scroll-pad-chapters]) {
+  scroll-padding-top: 11rem;
+}
+
+@keyframes annotated-text-dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Snapshot the viewport so long articles and short pages travel the same distance. */
+html { view-transition-name: none; }
+::view-transition { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { view-transition-name: route-page; }
+  .site-nav { view-transition-name: site-nav; }
+  .studio-shell[aria-hidden="true"] .site-nav { view-transition-name: none; }
+  /* Keep the pair on the way home — the loader shell would otherwise drop the name. */
+  html[data-vt="studio-in"] .studio-shell .site-nav { view-transition-name: site-nav; }
+
+  /* Compact studio pill ↔ full site header: one snapshot, clipped by the morphing box.
+   * Two snapshots stretch different radii into the same rect and the corners flip. */
+  ::view-transition-group(site-nav) {
+    z-index: 2;
+    overflow: clip;
+    background: var(--background);
+    animation-duration: 480ms;
+    animation-timing-function: cubic-bezier(.22,.8,.25,1);
+  }
+  html[data-vt="page"]::view-transition-group(site-nav) {
+    animation: none;
+  }
+  ::view-transition-image-pair(site-nav) {
+    animation: none;
+    isolation: none;
+  }
+  ::view-transition-old(site-nav),
+  ::view-transition-new(site-nav) {
+    animation: none;
+    mix-blend-mode: normal;
+    object-fit: none;
+    object-position: 50% 0;
+  }
+  /* Expand: keep the incoming full header. Shrink: keep the outgoing one. */
+  ::view-transition-old(site-nav) { display: none; }
+  html[data-vt="studio-in"]::view-transition-old(site-nav) { display: revert; }
+  html[data-vt="studio-in"]::view-transition-new(site-nav) { display: none; }
+
+  ::view-transition-old(route-page), ::view-transition-new(route-page) {
+    mix-blend-mode: normal;
+    animation: push-up 420ms cubic-bezier(.22,.8,.25,1) both;
+  }
+  ::view-transition-new(route-page) { animation-name: enter-bottom; }
+  html[data-direction="back"]::view-transition-old(route-page) { animation-name: push-down; }
+  html[data-direction="back"]::view-transition-new(route-page) { animation-name: enter-top; }
+}
+
+@keyframes push-down { to { transform: translateY(100%); } }
+@keyframes enter-top { from { transform: translateY(-100%); } }
+@keyframes push-up { to { transform: translateY(-100%); } }
+@keyframes enter-bottom { from { transform: translateY(100%); } }
+
+
+body:has(.studio-shell, [data-work-screen]) .transition-picker { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .transition-picker { view-transition-name: motion-picker; }
+  ::view-transition-group(motion-picker) { z-index: 3; animation: none; }
+  ::view-transition-old(motion-picker) { display: none; }
+  ::view-transition-new(motion-picker) { animation: none; }
+
+  /* Keep the outgoing viewport still and cover it with the incoming page. */
+  html[data-vt="page"][data-motion]:not([data-motion="push"])::view-transition-old(route-page) {
+    animation: none;
+  }
+  html[data-vt="page"][data-motion="fade"]::view-transition-new(route-page) {
+    animation: route-fade 210ms ease-out both;
+  }
+  html[data-vt="page"][data-motion="lift"]::view-transition-new(route-page) {
+    animation: route-lift 320ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  html[data-vt="page"][data-motion="wipe"]::view-transition-new(route-page) {
+    animation: route-reveal 380ms cubic-bezier(.65,0,.25,1) both;
+  }
+  html[data-direction="back"] {
+    --route-offset: -22px;
+    --route-inset: 0 0 100%;
+  }
+}
+
+@keyframes route-fade { from { opacity: 0; } }
+@keyframes route-lift {
+  from { opacity: 0; transform: translateY(var(--route-offset, 22px)); }
+}
+@keyframes route-reveal {
+  from { clip-path: inset(var(--route-inset, 100% 0 0)); }
+  to { clip-path: inset(0); }
+}
+
+/* Finder occupies the screen we entered. Keep the studio header in place. */
+body:has([data-work-screen][data-mode="finder"]) .site-nav {
+  --gap: max(12px, (100% - 940px) / 2);
+  position: fixed;
+  inset: max(12px,env(safe-area-inset-top)) var(--gap) auto;
+  border-radius: 14px;
+  box-shadow: 0 3px 18px #321e1026;
+}
+body:has([data-work-screen][data-mode="finder"]) .site-nav > div { padding: 12px 18px; }
+@media (min-width:768px) {
+  body:has([data-work-screen][data-mode="finder"]) .site-nav { display:flex;align-items:center;justify-content:space-between }
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > div {border:0;padding-block:16px}
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > nav {padding-inline:18px;border:0}
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > div > div,
+  body:has([data-work-screen][data-mode="finder"]) .site-nav > nav button {display:none}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  html[data-vt="imac"] {view-transition-name:studio-display}
+  html[data-vt="imac"] .studio-views {view-transition-name:studio-views}
+  html[data-vt="imac"] .studio-home.immersive .studio-dock {
+    view-transition-name:studio-controls;
+    backdrop-filter:none;
+  }
+  ::view-transition-old(studio-views),::view-transition-old(studio-controls) {
+    animation: hide-controls 140ms ease-out both;
+  }
+  ::view-transition-group(studio-display) {z-index:0}
+  ::view-transition-old(studio-display) {
+    transform-origin:var(--display-center);
+    animation:approach-display 650ms cubic-bezier(.42,0,.18,1) both;
+    mix-blend-mode:normal;
+  }
+  ::view-transition-new(studio-display) {
+    animation:hide-controls 175ms 600ms ease-in-out reverse both;
+    mix-blend-mode:normal;
+  }
+  html[data-vt="imac"]::view-transition-old(site-nav) {animation:none;opacity:0}
+  html[data-vt="imac"]::view-transition-new(site-nav) {animation:none}
+}
+@keyframes hide-controls {to{opacity:0}}
+@keyframes approach-display {to{transform:var(--display-zoom)}}

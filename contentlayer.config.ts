@@ -230,10 +230,46 @@ export const Photo = defineDocumentType(() => ({
   },
 }));
 
+export const Stack = defineDocumentType(() => ({
+  name: "Stack",
+  contentType: "mdx",
+  filePathPattern: "stacks/**/*.mdx",
+  fields: {
+    title: {
+      type: "string",
+      required: true,
+    },
+    eyebrow: {
+      type: "string",
+      required: false,
+    },
+    description: {
+      type: "string",
+      required: false,
+    },
+    order: {
+      type: "number",
+      required: true,
+    },
+    draft: {
+      type: "boolean",
+      required: false,
+    },
+  },
+  computedFields: {
+    slug: {
+      type: "string",
+      resolve: (doc) =>
+        doc._raw.sourceFileName.replace(/\.mdx$/, ""),
+    },
+  },
+}));
+
 export default makeSource({
   // Location of source files for all defined documentTypes
   contentDirPath: "content",
-  documentTypes: [Post, Work, Photo],
+  contentDirExclude: ["walks"],
+  documentTypes: [Post, Work, Photo, Stack],
   mdx: {
     remarkPlugins: [
       [remarkGfm],
