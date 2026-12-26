@@ -1,0 +1,153 @@
+---
+title: "Why Progress Bars Work Differently in ChatGPT, Claude, and Cursor"
+path: "why-progress-bars-work-differently"
+date: "2026-12-26"
+category: "Design Journal"
+tags:
+  - Design
+  - UX
+  - Pattern
+cover: "/static/progress-bars-mobbin.jpeg"
+tldr: "ChatGPT, Claude, and Cursor all show how much of your plan is left, but their bars disagree. A quota fills. A limit empties. Write the words next to the fill, and keep the countdown separate."
+---
+
+Did you notice the usage meters in ChatGPT, Claude, and Cursor do not agree with each other? All three try to tell you how much of your plan is left, yet one fills up, one talks in remaining, and one even has two rings.
+
+The lesson: there is no single right bar. If usage is a **quota**, the bar fills up. If it is a **limit**, the bar empties out. Either way, the label beside the bar does more work than the fill.
+
+## A quota fills, a limit empties
+
+A few years ago I did a pattern study for a revamp, and the question looked tiny: should the usage bar fill up, or empty out?
+
+- View it as a **quota**, and it runs in a completion model. The bar fills. You are making progress toward a cap.
+- View it as a **usage limit**, and it runs in a depletion model. The bar empties. You are burning what you have left.
+
+<div className="not-prose my-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
+  <div>
+    <p className="mb-1 font-heading text-xs uppercase tracking-wider text-secondarytext">At reset · completion</p>
+    <p className="mb-3 font-heading text-base">0% used</p>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-lift">
+      <div className="h-full w-0 rounded-full bg-foreground" />
+    </div>
+  </div>
+  <div>
+    <p className="mb-1 font-heading text-xs uppercase tracking-wider text-secondarytext">At reset · depletion</p>
+    <p className="mb-3 font-heading text-base">100% remaining</p>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-lift">
+      <div className="h-full w-full rounded-full bg-foreground" />
+    </div>
+  </div>
+</div>
+
+The pattern is everywhere. Kickstarter, downloads, onboarding checklists, and XP bars are completion: filling means you are getting somewhere. Health, mana, battery, and free trials are depletion: the thing is a resource, so it drains. Storage is the awkward cousin. It fills, but filling is the warning.
+
+![Seven product usage bars from Mobbin: Ahead showing 94% remaining with a refresh timer, Lindy showing credits remaining, Mintlify showing credits used with a 50% alert threshold, Unify showing 385 / 500 used and a trial end date, Sprig showing an over-limit 31 / 25 responses bar, Base44 showing both credits used and available, and Google Drive showing storage used](/static/progress-bars-patterns-masonry.png)
+_The same horizontal bar, used in different ways: depletion, completion, a threshold, a trial end, storage fill, and an over-limit bar. Screenshots via Mobbin._
+
+There is almost no writing on which direction to pick. The only thread I found that argues it is on [UX Stack Exchange](https://ux.stackexchange.com/questions/117252/progress-when-should-i-go-from-100-to-0-or-vice-versa):
+
+> A progress-bar in UX has one simple feature, show progress to a user. Progress is a forward motion/movement.
+
+The answer also draws a useful line: a health bar is not a progress bar. It shows status, so emptying is allowed. Quota usage sits in the middle. It is a task ("I am using my plan") and a resource ("I have some left") at the same time.
+
+|  | Completion model | Depletion model |
+| --- | --- | --- |
+| What you show | How much has been used | How much is still left |
+| Bar at reset | Empty | Full |
+| Bar at the cap | Full | Empty |
+| Feels like | Kickstarter, XP, hitting a goal | Health, battery, running out |
+| Pros | Straightforward. People already know a filling bar. | Creates urgency. Full at the start looks healthy. |
+| Cons | Empty at reset looks like you have nothing. | Emptying feels like losing. A full bar can look like you are done. |
+
+## The label decides whether 80% is good or bad
+
+"80% used" and "20% remaining" are the same number. The bar just decides which emotion you get.
+
+<div className="not-prose my-10 grid grid-cols-1 gap-10 sm:grid-cols-2">
+  <div>
+    <p className="mb-1 font-heading text-xs uppercase tracking-wider text-secondarytext">Quota · completion</p>
+    <p className="mb-3 font-heading text-base">80% used</p>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-lift">
+      <div className="h-full w-4/5 rounded-full bg-foreground" />
+    </div>
+  </div>
+  <div>
+    <p className="mb-1 font-heading text-xs uppercase tracking-wider text-secondarytext">Limit · depletion</p>
+    <p className="mb-3 font-heading text-base">20% remaining</p>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-lift">
+      <div className="h-full w-1/5 rounded-full bg-foreground" />
+    </div>
+  </div>
+</div>
+
+A completion bar starts the month empty. Technically correct, emotionally weird — you just paid for a full plan and the meter looks like zero. A depletion bar starts full, like a battery, but then the "progress" you watch all month is the bar shrinking.
+
+So the real design choice is not left-to-right vs right-to-left. It is: are we celebrating consumption, or protecting the remainder?
+
+## Claude and Cursor fill, ChatGPT talks in remaining
+
+![ChatGPT on iOS, Usage and limits, showing Agentic usage limit at 0% remaining and Resets Wed 4:35 PM](/static/progress-bars-chatgpt-usage.png)
+_ChatGPT on iOS talks in remaining: 0% remaining, with the reset written under the bar. Screenshot via Mobbin._
+
+![Claude on the web, Settings then Usage, showing Current session at 0% used and Weekly limits at 21% used with Resets Tue 5:00 AM](/static/progress-bars-claude-usage.png)
+_Claude on the web fills toward the cap: 0% used for the current session, and 21% used for the weekly limit, with the reset beside it. Screenshot via Mobbin._
+
+- **Claude** treats usage as something you consume. Settings → Usage shows how much of the five-hour session and weekly limits you have *used*. The bar fills toward the cap, and reset sits next to it as a countdown.
+- **Cursor** is in the same camp, with more surfaces. Plan & Usage talks in "used", like "16% used". The agent window has a ring that fills as you burn the plan, plus a second ring for this chat's context window.
+- **ChatGPT** leans the other way. Settings → Usage is framed around remaining allowance and when it resets. OpenAI's help center even has to warn you:
+
+> Your usage percentage shows how much allowance you’ve used or have remaining; check the label to see which.
+
+That sentence is the whole essay, honestly. If the product team has to tell people to read the label, the bar is not doing the job on its own.
+
+The split has leaked into the ecosystem too. Menu bar apps like Tokenmax and Raycast's Agent Usage now ship a **Used / Remaining** toggle, because people looking at Claude, Codex, and Cursor side by side cannot trust that `88%` means the same thing twice.
+
+## Never make one bar show both usage and time
+
+All three tools stack a **countdown** next to the meter: five hours until the session resets, a weekday until the weekly window comes back. The bar is *how much*. The countdown is *how long until you get it back*. Mixing them on one screen is fine. Using one control to mean both is not.
+
+<div className="not-prose my-10 space-y-5 rounded-xl border border-border bg-lift/60 p-5">
+  <div>
+    <div className="mb-2 flex items-baseline justify-between gap-4 text-sm text-secondarytext">
+      <span>Included usage</span>
+      <span className="font-heading text-foreground">72% used</span>
+    </div>
+    <div className="h-1.5 overflow-hidden rounded-full bg-background">
+      <div className="h-full w-[72%] rounded-full bg-foreground" />
+    </div>
+  </div>
+  <div className="flex items-baseline justify-between gap-4 border-t border-border pt-4 text-sm text-secondarytext">
+    <span>Resets in</span>
+    <span className="font-heading text-foreground">2d 14h</span>
+  </div>
+</div>
+
+A countdown is depletion by nature. Time only runs one way. So a quota screen is often two models stacked:
+
+1. Resource: completion or depletion, you have to pick.
+2. Time-to-reset: always depletion.
+
+## Pick the sentence first, then draw the bar
+
+If I were doing that revamp again, I would stop asking "should the bar go up or down?" and start with the sentence we want people to hear.
+
+- Selling a **budget** people should spend carefully: depletion. Full means you still have it. Pair it with "12 hours left" or "$18 remaining", not a bare `90%`.
+- Showing **work completed toward a cap**: completion. Fill it. Say "used", and put the reset in a separate countdown.
+- Anything named a progress bar: fill it. If it has to empty, do not call it progress.
+
+And whatever you pick, write it in words next to the fill. If you flip the model, flip the colour meaning too — or keep colour tied to remaining, so a long red bar never means "you are doing great".
+
+## Mobbin's UI element tags settle the fill vs empty debate
+
+When I did that study, competitor teardowns were not enough. Searching "Cursor" or "ChatGPT" gets you their screens, not the pattern. Mobbin also tags screens by UI element. Search `progress` and you get the **Progress Indicator** element, plus whatever apps mention the word.
+
+![Searching Progress Indicator as a UI element on Mobbin](/static/progress-bars-mobbin.jpeg)
+_Mobbin lets you jump from a keyword to the UI element, then to a definition of the pattern._
+
+That is how you get Kickstarter-style fills, health bars, batteries, and trial countdowns onto the same board. Once you have twenty of those, arguing fill vs empty stops being a taste debate.
+
+Big shout out to Mobbin again for saving me from collecting all of this by hand. [Start a trial with my referral](https://mobbin.com/?referrer_workspace_id=4bfd1db9-2fbb-44ca-a4ca-c835b78d9486) if you want to poke at the same tags.
+
+I am still not sure there is one correct bar. I am pretty sure there is a correct sentence. If the copy says remaining and the bar is filling, you have already lost.
+
+Curious if you have seen one that does this well — or one that still confuses you. Let me know.
