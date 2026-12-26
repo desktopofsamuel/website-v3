@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTransitionRouter } from "next-view-transitions";
+import { armViewTransition } from "@/lib/page-transition";
 
 type BackLinkProps = {
   /** Fallback route used when there is no in-app history to go back to. */
@@ -14,14 +15,15 @@ export default function BackLink({
   className,
   children,
 }: BackLinkProps) {
-  const router = useRouter();
+  const router = useTransitionRouter();
 
   const handleClick = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
-    } else {
-      router.push(fallbackHref);
+      return;
     }
+    armViewTransition(window.location.pathname, fallbackHref, true);
+    router.push(fallbackHref);
   };
 
   return (

@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { TbMenu2 } from "react-icons/tb";
 import NavLinks from "@/components/NavLinks";
-import SocialLinks from "@/components/SocialLinks";
 import ThemeToggle from "@/components/ThemeToggle";
 
 gsap.registerPlugin(useGSAP);
@@ -22,9 +21,10 @@ const BG_EASE = "power3.inOut";
 const menuToggleClass =
   "inline-flex h-6 w-6 items-center justify-center text-2xl cursor-pointer select-none text-foreground";
 
-export default function MobileMenu() {
+export default function MobileMenu({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [isOpen, setIsOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const isOpen = openPath === pathname;
   const [isActive, setIsActive] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
@@ -109,21 +109,19 @@ export default function MobileMenu() {
 
   const open = () => {
     setIsActive(true);
-    setIsOpen(true);
+    setOpenPath(pathname);
     playOpenRef.current?.();
   };
 
   const close = () => {
-    setIsOpen(false);
-    playCloseRef.current?.();
+    setOpenPath(null);
   };
 
+  if (openPath !== null && !isOpen) setOpenPath(null);
+
   useEffect(() => {
-    if (!isOpen) return;
-    setIsOpen(false);
-    playCloseRef.current?.();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- close only when route changes
-  }, [pathname]);
+    if (!isOpen && isActive) playCloseRef.current?.();
+  }, [isOpen, isActive]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -144,8 +142,7 @@ export default function MobileMenu() {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
-        playCloseRef.current?.();
+        setOpenPath(null);
       }
     };
 
@@ -178,13 +175,13 @@ export default function MobileMenu() {
         <div ref={bgRef} className="absolute inset-0 bg-background" aria-hidden />
         <div ref={contentRef} className="relative flex flex-1 flex-col px-8 pb-8 pt-8">
           <nav className="flex flex-1 flex-col gap-y-16 font-body w-full">
-            <NavLinks variant="mobile" onItemClick={close} />
+            <NavLinks pathname={pathname} onItemClick={close} />
             <div data-menu-item>
               <ThemeToggle variant="labeled" />
             </div>
           </nav>
           <div className="w-full pt-8" data-menu-item>
-            <SocialLinks variant="mobile" />
+            {children}
           </div>
         </div>
       </div>

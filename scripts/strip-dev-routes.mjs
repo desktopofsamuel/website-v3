@@ -17,9 +17,7 @@ const root = process.cwd();
 const devPaths = [
   "app/dev",
   "app/api/dev",
-  // In-development features: kept for local dev, stripped from public production builds.
-  "app/api/feed",
-  "app/api/resources-career",
+  "public/dev",
 ];
 
 for (const rel of devPaths) {

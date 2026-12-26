@@ -1,9 +1,13 @@
 import type { Metadata } from 'next'
-import { Space_Mono } from 'next/font/google'
 import localFont from 'next/font/local'
+import { Space_Mono } from 'next/font/google'
+import { ViewTransitions } from 'next-view-transitions'
 import '../styles/globals.css'
 import AnalyticsProvider from '@/components/AnalyticsProvider'
+import ViewTransitionArm from '@/components/ViewTransitionArm'
+import { showDevTools } from "@/lib/dev-tools";
 import { Agentation } from "agentation";
+import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/theme-bootstrap'
 
 const spaceMono = Space_Mono({
   subsets: ['latin'],
@@ -14,7 +18,8 @@ const spaceMono = Space_Mono({
 
 const switzer = localFont({
   src: '../public/fonts/Switzer-Variable.woff2',
-  variable: '--font-switzer',
+  variable: '--font-switzer-face',
+  weight: '100 900',
   display: 'swap',
 })
 
@@ -93,24 +98,27 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html
-      lang="en"
-      className={`dark ${switzer.variable} ${spaceMono.variable}`}
-      suppressHydrationWarning
-    >
-      <body className={switzer.className}>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){try{var p=location.pathname;var saved=localStorage.getItem('theme')||'dark';var dark=p.indexOf('/work')===0?false:saved==='dark';document.documentElement.classList.toggle('dark',dark);}catch(e){}})();`,
-          }}
-        />
-        {children}
-        <AnalyticsProvider
-          gaId={process.env.NEXT_PUBLIC_MEASUREMENT_ID}
-          clarityId={process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}
-        />
-        {process.env.NODE_ENV === "development" && <Agentation />}
-      </body>
-    </html>
+    <ViewTransitions>
+      <html
+        lang="en"
+        className={`dark ${switzer.variable} ${spaceMono.variable}`}
+        suppressHydrationWarning
+      >
+        <head>
+          <meta name="color-scheme" content="light dark" />
+          <link rel="preload" href="/fonts/Mackinac-Book.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+          <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }} />
+        </head>
+        <body className="font-body">
+          <ViewTransitionArm />
+          {children}
+          <AnalyticsProvider
+            gaId={process.env.NEXT_PUBLIC_MEASUREMENT_ID}
+            clarityId={process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID}
+          />
+          {showDevTools && <Agentation />}
+        </body>
+      </html>
+    </ViewTransitions>
   )
 }

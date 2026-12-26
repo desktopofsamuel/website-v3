@@ -172,6 +172,12 @@ for (const article of ARTICLE_FIXTURES) {
         const target = headings[Math.min(2, headings.length - 1)];
         await clickTocLink(page, target.id);
         await expect(activeTocItem(page)).toHaveCount(1);
+        const current = page.locator('#scrollspy-nav a[aria-current="location"]');
+        await expect(current).toHaveAttribute("href", `#${target.id}`);
+        expect(await page.locator("#scrollspy-nav a").evaluateAll((links) =>
+          links.filter((link) => Number(getComputedStyle(link).fontWeight) >= 700)
+            .map((link) => link.getAttribute("href"))
+        )).toEqual([`#${target.id}`]);
       });
 
       test(`2.T1 @smoke${ciTag(article.path)} highlight is correct only after scroll settles`, async ({

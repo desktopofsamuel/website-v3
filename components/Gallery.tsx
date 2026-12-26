@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import Image from "next/image";
 import Lightbox, { LightboxItem } from "@/components/Lightbox";
 
 type GalleryContextValue = {
@@ -63,5 +64,52 @@ export default function Gallery({ items, children }: GalleryProps) {
         hasPrev={index !== null && index > 0}
       />
     </GalleryContext.Provider>
+  );
+}
+
+export function GalleryButton({
+  index, children, ...props
+}: { index: number; children: React.ReactNode; className: string; "aria-label": string }) {
+  const { open } = useGallery();
+  return (
+    <button
+      {...props}
+      type="button"
+      onClick={(event) => {
+        if (index >= 0) open(index, event.currentTarget.getBoundingClientRect());
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+type ImgProps = {
+  src?: string;
+  alt?: string;
+};
+
+export function GalleryImg({ src, alt }: ImgProps) {
+  const { items } = useGallery();
+  const index = src ? items.findIndex((it) => it.src === src) : -1;
+
+  if (!src) return null;
+
+  return (
+    <GalleryButton
+      index={index}
+      className="block relative w-full cursor-zoom-in"
+      aria-label={alt ? `View photo: ${alt}` : "View photo"}
+    >
+      <Image
+        src={src}
+        alt={alt ?? ""}
+        width={0}
+        height={0}
+        sizes="100vw"
+        className="w-full h-auto rounded-lg object-contain"
+        style={{ margin: 0 }}
+      />
+    </GalleryButton>
   );
 }

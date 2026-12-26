@@ -7,33 +7,36 @@ import fetcher from "@/lib/fetcher";
 import Skeleton from "react-loading-skeleton";
 import AppCardBase from "@/components/AppCardBase";
 
+function Loader() {
+  return (
+    <div className="text-center flex flex-col items-center">
+      <Skeleton width="80px" height="80px" circle />
+      <Skeleton width="120px" height="20px" />
+    </div>
+  );
+}
+
 const AppCardMusic = () => {
-  const { data } = useSWR("/api/top-artists", fetcher, {
+  const { data, error } = useSWR("/api/top-artists", fetcher, {
     refreshInterval: 30000, // 30 seconds for testing
     revalidateOnFocus: true,
     revalidateOnReconnect: true,
     dedupingInterval: 5000,
   });
 
-  function Loader() {
-    return (
-      <div className="text-center flex flex-col items-center">
-        <Skeleton width="80px" height="80px" circle />
-        <Skeleton width="120px" height="20px" />
-      </div>
-    );
-  }
+  if (data === undefined && error) return null;
+  if (data !== undefined && (!Array.isArray(data) || !data.length)) return null;
 
   return (
     <>
-      <AppCardBase title="🎧 Recently listening">
+      <AppCardBase title="Recently listening" tone="orange">
         <div className="grid grid-cols-2 gap-x-4 gap-y-8 items-center justify-center">
           {!data ? (
             <>
               <Loader /> <Loader /> <Loader /> <Loader />
             </>
           ) : (
-            (data as any[])?.map((artist: any, i: number) => (
+            data.map((artist: any, i: number) => (
               <div key={i} className="text-center flex flex-col items-center">
                 <AppLink
                   title={`Listen to ${artist.name} now on Spotify`}
@@ -72,7 +75,7 @@ const AppCardMusic = () => {
                     </div>
                   </div>
                 </AppLink>
-                <h3 className="my-2 text-sm leading-tight">
+                <h3 className="my-2 text-sm leading-tight font-heading">
                   {artist.name}
                 </h3>
               </div>

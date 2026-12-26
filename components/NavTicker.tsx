@@ -1,6 +1,12 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { watchNowPlaying, type NowPlaying } from "@/lib/now-playing";
+
+const TICKER_WAVE_PATH = Array.from({ length: 8 }, (_, i) => {
+  const x = i * 32;
+  return `C${x + 8},1 ${x + 8},11 ${x + 16},6 C${x + 24},1 ${x + 24},11 ${x + 32},6`;
+}).join(" ");
 
 const BASE_HELLO_MESSAGES = [
   "Hello! My name is Samuel",
@@ -9,11 +15,8 @@ const BASE_HELLO_MESSAGES = [
   "Crafting bespoke experiences since 2015",
 ];
 
-const NOW_PLAYING_POLL_MS = 30_000;
 const HK_TIME_POLL_MS = 30_000;
 const MESSAGE_ROTATE_MS = 3_000;
-
-type NowPlaying = { title: string; artist: string } | null;
 
 /** Hong Kong wall time + 24h hour for time-of-day-aware copy. */
 function getHongKongTime(date: Date): { display: string; hour24: number } {
@@ -85,40 +88,7 @@ export default function NavTicker({ temperature }: NavTickerProps) {
     return () => window.clearInterval(id);
   }, []);
 
-  // Poll /api/currently-playing periodically — the API route is no-cache so each
-  // call is fresh. Updates `nowPlaying` state and re-derives the rotation list.
-  useEffect(() => {
-    let cancelled = false;
-
-    const tick = async () => {
-      try {
-        const res = await fetch("/api/currently-playing", {
-          cache: "no-store",
-        });
-        if (!res.ok || cancelled) return;
-        const data = (await res.json()) as {
-          isPlaying?: boolean;
-          title?: string;
-          artist?: string;
-        };
-        if (cancelled) return;
-        if (data.isPlaying && data.title && data.artist) {
-          setNowPlaying({ title: data.title, artist: data.artist });
-        } else {
-          setNowPlaying(null);
-        }
-      } catch {
-        if (!cancelled) setNowPlaying(null);
-      }
-    };
-
-    tick();
-    const pollId = window.setInterval(tick, NOW_PLAYING_POLL_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(pollId);
-    };
-  }, []);
+  useEffect(() => watchNowPlaying(setNowPlaying), []);
 
   const messages = useMemo(() => {
     const next = [...BASE_HELLO_MESSAGES];
@@ -152,21 +122,35 @@ export default function NavTicker({ temperature }: NavTickerProps) {
       className="hidden min-w-0 flex-1 items-baseline justify-end gap-2 text-foreground md:flex md:flex-none md:justify-start"
       aria-live="polite"
     >
-      <div className="wave-line hidden h-3 w-32 md:block lg:w-48" aria-hidden="true" />
       <svg
-        width="14"
-        height="10"
-        viewBox="0 0 14 10"
+        viewBox="0 0 206 12"
+        preserveAspectRatio="none"
         fill="none"
         aria-hidden="true"
-        className="-ml-1 hidden shrink-0 md:block"
+        className="hidden h-3 w-[9.5rem] shrink-0 overflow-visible text-foreground md:block lg:w-[13.5rem]"
       >
+        <defs>
+          <clipPath id="ticker-wave-clip">
+            <rect x="0" y="0" width="200" height="12" />
+          </clipPath>
+        </defs>
+        <g clipPath="url(#ticker-wave-clip)">
+          <path
+            className="ticker-wave-slide"
+            d={`M0,6 ${TICKER_WAVE_PATH}`}
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </g>
         <path
-          d="M0 5 L12 5 M8.5 1.5 L12 5 L8.5 8.5"
+          d="M200 6 H204 M199 1.5 L204 6 L199 10.5"
           stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
+          fill="none"
         />
       </svg>
       <span

@@ -1,0 +1,108 @@
+{
+  "slides": [
+    {
+      "title": "Lisbon",
+      "href": "/photo/lisbon",
+      "url": "/studio/slides-0.jpg"
+    },
+    {
+      "title": "Into The Sahara",
+      "href": "/photo/into-the-sahara",
+      "url": "/studio/slides-1.jpg"
+    },
+    {
+      "title": "Miho Museum",
+      "href": "/photo/miho",
+      "url": "/studio/slides-2.jpg"
+    },
+    {
+      "title": "The Blue Pearl Chefchaouen",
+      "href": "/photo/the-blue-pearl-chefchaouen",
+      "url": "/studio/slides-3.jpg"
+    },
+    {
+      "title": "Manhattan in Winter",
+      "href": "/photo/manhattan-in-winter",
+      "url": "/studio/slides-4.jpg"
+    },
+    {
+      "title": "Okinawa Sunshine",
+      "href": "/photo/okinawa",
+      "url": "/studio/slides-5.jpg"
+    }
+  ],
+  "films": [
+    {
+      "title": "Avengers: Doomsday, 2026 - ★★★",
+      "url": "/studio/films-0.jpg"
+    },
+    {
+      "title": "Dune: Part Three, 2026 - ★★★★",
+      "url": "/studio/films-1.jpg"
+    },
+    {
+      "title": "You Can See Everything, 2026 - ★★★★½",
+      "url": "/studio/films-2.jpg"
+    },
+    {
+      "title": "Pretty Woman, 1990 - ★★★",
+      "url": "/studio/films-3.jpg"
+    },
+    {
+      "title": "Normal, 2025 - ★★½",
+      "url": "/studio/films-4.jpg"
+    }
+  ],
+  "books": [
+    {
+      "name": "扁平時代: 演算法如何限縮我們的品味與文化",
+      "ratio": 0.7093596059113301,
+      "url": "/studio/books-0.jpg"
+    },
+    {
+      "name": "Frank Herbert's Dune Saga Collection: Books 1-3",
+      "ratio": 0.735632183908046,
+      "url": "/studio/books-1.jpg"
+    },
+    {
+      "name": "The Three-Body Problem",
+      "ratio": 0.6625,
+      "url": "/studio/books-2.jpg"
+    },
+    {
+      "name": "The Design of Everyday Things",
+      "ratio": 0.6671875,
+      "url": "/studio/books-3.jpg"
+    }
+  ],
+  "work": [
+    {
+      "name": "BETH Shark Fin for OKX Earn",
+      "slug": "okx-shark-fin",
+      "label": "OKX",
+      "description": "Creating a scalable multi-crypto solution for structured financial products",
+      "url": "/studio/work-0.jpg"
+    },
+    {
+      "name": "Enhancing Stock Trading Experience for HSBC",
+      "slug": "hsbc",
+      "label": "HSBC @ Protiviti",
+      "description": "Building professional stock trading and analysis interface",
+      "url": "/studio/work-1.jpg"
+    },
+    {
+      "name": "Prototyping a Currency Exchange Platform",
+      "slug": "hyperair-fx",
+      "label": "HyperAir",
+      "description": "Comparison and booking platform for currency exchange shops in Hong Kong",
+      "url": "/studio/work-2.jpg"
+    },
+    {
+      "name": "Building Hong Kong's First Water Dispenser Map",
+      "slug": "building-hong-kongs-first-water-dispenser-map",
+      "label": "Water For Free",
+      "description": "User-centered revamp to be more helpful and engaged",
+      "url": "/studio/work-3.jpg"
+    }
+  ]
+}

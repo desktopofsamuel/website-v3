@@ -27,7 +27,6 @@ export default function MediaPage() {
         <AppCardTopTracks />
         <AppCardBook />
         <AppCardFilms />
-        {/* <AppCardResources /> */}
       </div>
 
       <div className="mt-8 p-4 bg-gray-50 rounded-md">
