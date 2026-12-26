@@ -43,6 +43,10 @@ export const Post = defineDocumentType(() => ({
       type: "string",
       required: false,
     },
+    coverAlt: {
+      type: "string",
+      required: false,
+    },
     category: {
       type: "enum",
       options: ["Ctrl Alt Setup", "Design Journal"],
