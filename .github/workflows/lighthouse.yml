@@ -1,5 +1,8 @@
 # Copied from desktopofsamuel/mainframe/scripts/github/lighthouse.yml
 # Do not install this workflow on Mainframe.
+# Audits a local production build on http://127.0.0.1:3001. Do not resolve Vercel
+# preview URLs with gh. For Astro, set startServerCommand to
+# `pnpm exec astro preview --host 127.0.0.1 --port 3001`.
 name: Local Lighthouse
 run-name: Lighthouse ${{ github.event.pull_request.head.sha || github.sha }} on the Mac
 
@@ -11,9 +14,12 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
+# One self-hosted Mac runner: a group per PR left merged-PR jobs queued
+# for hours and blocked later checks. Newest run wins.
 concurrency:
-  group: local-lighthouse-${{ github.event.pull_request.number || 'main' }}
+  group: local-lighthouse
   cancel-in-progress: true
 
 jobs:
@@ -51,7 +57,8 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: "24"
-          cache: pnpm
+          # GHA cache races on this runner ("Failed to restore/save") and has
+          # marked the job failed after Lighthouse already passed.
 
       - name: Install and build
         run: |
@@ -86,3 +93,11 @@ jobs:
             ].join("\n");
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
           ' "$report"
+
+      - name: Comment scores on PR
+        if: always() && !cancelled() && github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/post-lighthouse-comment.mjs

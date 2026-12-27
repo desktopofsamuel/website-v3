@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "numberOfRuns": 1,
-      "startServerCommand": "pnpm start",
+      "startServerCommand": "pnpm start --port 3001 --hostname 127.0.0.1",
       "startServerReadyPattern": "Local:",
       "url": ["http://127.0.0.1:3001/"],
       "settings": {
