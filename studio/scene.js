@@ -21,7 +21,14 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
   }
   await pause()
   const compact=matchMedia('(max-width: 767px)').matches
-  r.setPixelRatio(Math.min(devicePixelRatio,compact?1.5:2))
+  function applyPixelRatio(){
+   r.setPixelRatio(Math.min(devicePixelRatio,compact?1.5:2))
+  }
+  applyPixelRatio()
+  const reducedQuery=matchMedia('(prefers-reduced-motion: reduce)')
+  let reduced=reducedQuery.matches
+  let previewWidth=0,previewHeight=0,frameQueued=false,hostVisible=true
+  let requestFrame=()=>{}
   r.shadowMap.enabled=true
   r.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,90)
@@ -71,6 +78,7 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    setDisplay(project,night)
    root.classList.toggle('night',night)
    root.style.colorScheme=night?'dark':'light'
+   requestFrame()
   }
   if(!initial.onThemeChange)setNight(false)
   else{
@@ -90,9 +98,22 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
     cam.width=w;cam.height=h;cam.aspect=w/h
    }
    camera.resize(header,dock)
+   previewWidth=0;previewHeight=0
+   r.render(scene,cam)
+   requestFrame()
   }
   const observer=new ResizeObserver(resize)
   observer.observe(host);observer.observe(header);observer.observe(dock);resize()
+  function watchPixelRatio(){
+   const query=matchMedia(`(resolution: ${devicePixelRatio}dppx)`)
+   query.addEventListener('change',()=>{
+    applyPixelRatio()
+    cam.width=0
+    resize()
+    watchPixelRatio()
+   },{once:true,signal:events.signal})
+  }
+  watchPixelRatio()
   // Table framing captured from the Move and Tilt controls.
   const tableCenter=new T.Vector3(0.0583894,1.6,-0.9197564)
   const tableYaw=-.12,tablePitch=.825188 // camera adds .001 for overhead
@@ -149,6 +170,7 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    $('#table').ariaPressed=i===0;$('#room').ariaPressed=i===1
    action.hidden=true;info.textContent=i===2?'Tram 120 · Drag to orbit. Esc to return.':i?'Drag to look around. Try the lamp.':'Pick an object or drag to tilt the desk.'
    if(i===0)tool(true)
+   requestFrame()
   }
   $('#table').onclick=()=>view(0);$('#room').onclick=()=>view(1)
   let track=null
@@ -164,13 +186,15 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    }
   }
   function toggle(){
-   if(playing){clearInterval(timer);sound.close();playing=false;showStereo();return}
+   if(playing){clearInterval(timer);sound.close();playing=false;showStereo();requestFrame();return}
    sound=new AudioContext();let n=0
    function play(){let o=sound.createOscillator(),a=sound.createGain(),t=sound.currentTime;o.frequency.value=[220,330,415,494,370,277,330,247][n++%8];a.gain.setValueAtTime(.001,t);a.gain.linearRampToValueAtTime(.045,t+.04);a.gain.exponentialRampToValueAtTime(.0001,t+1.55);o.connect(a).connect(sound.destination);o.start();o.stop(t+1.6)}
    play();timer=setInterval(play,430);playing=true;showStereo()
+   requestFrame()
   }
   function select(i){
    if(!hits[i])return
+   requestFrame()
    if(mode===2)view(previousView)
    if(i===6){
     setNight(!night)
@@ -335,16 +359,24 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    }
    drag=null;pinch=null
   }
-  host.onpointerleave=()=>{notebook.settle();raiseSlide(-1)}
+  host.onpointerleave=()=>{notebook.settle();raiseSlide(-1);requestFrame()}
 
-  window.addEventListener('keydown',e=>{if(e.key==='Escape')view(mode===2?previousView:mode)},{signal:events.signal})
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')view(mode===2?previousView:mode);requestFrame()},{signal:events.signal})
   const start=initial.focus?targets.indexOf(initial.focus):-1
   view(views.includes(initial.view)?views.indexOf(initial.view):1,start)
   if(start>=0 && targets[start] && mode!==2)select(start)
   resize()
   let last=0,route=10
+  function shouldLoop(){
+   return hostVisible && !document.hidden && !reduced
+  }
+  requestFrame=()=>{
+   if(frameQueued || document.hidden || !hostVisible)return
+   frameQueued=true
+   animation=requestAnimationFrame(frame)
+  }
   function frame(ms){
+   frameQueued=false
    let t=ms/1000,dt=Math.min(.1,t-last);last=t
    const k=reduced || ms===0?1:1-Math.exp(-dt*6)
    notebook.update(dt,reduced,chosen===1)
@@ -363,16 +395,54 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    updateSteam(reduced?1.2:t)
    r.render(scene,cam)
    if(preview){
-    preview.hidden=chosen!==0
-    if(chosen===0)projectFinder(preview,display,cam)
+    const show=chosen===0
+    preview.hidden=!show
+    if(show){
+     if(!previewWidth || !previewHeight){
+      previewWidth=preview.offsetWidth
+      previewHeight=preview.offsetHeight
+     }
+     if(previewWidth && previewHeight)projectFinder(preview,display,cam,previewWidth,previewHeight)
+    }else{
+     previewWidth=0;previewHeight=0
+    }
    }
-   animation=requestAnimationFrame(frame)
+   if(shouldLoop())requestFrame()
   }
   frame(0)
+  reducedQuery.addEventListener('change',()=>{
+   reduced=reducedQuery.matches
+   requestFrame()
+  },{signal:events.signal})
+  document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){
+    cancelAnimationFrame(animation)
+    frameQueued=false
+   }else requestFrame()
+  },{signal:events.signal})
+  const hostObserver=new IntersectionObserver(([entry])=>{
+   hostVisible=Boolean(entry?.isIntersecting)
+   if(hostVisible)requestFrame()
+   else{
+    cancelAnimationFrame(animation)
+    frameQueued=false
+   }
+  })
+  hostObserver.observe(host)
+  events.signal.addEventListener('abort',()=>hostObserver.disconnect(),{once:true})
+  root.addEventListener('pointerdown',requestFrame,{signal:events.signal})
+  root.addEventListener('pointermove',requestFrame,{signal:events.signal})
+  root.addEventListener('pointerup',requestFrame,{signal:events.signal})
+  root.addEventListener('wheel',requestFrame,{passive:true,signal:events.signal})
+  root.addEventListener('click',requestFrame,{signal:events.signal})
+  root.addEventListener('input',requestFrame,{signal:events.signal})
   // Leave the first paint and the loader reveal free of optional scenery.
   const tramTimer=setTimeout(()=>{
    import('./tram-model.js')
-    .then(({addTrams})=>addTrams(tram,souvenir,events.signal))
+    .then(({addTrams})=>{
+     addTrams(tram,souvenir,events.signal)
+     requestFrame()
+    })
     .catch(error=>console.warn('Could not load tram artwork',error))
   },800)
   events.signal.addEventListener('abort',()=>clearTimeout(tramTimer),{once:true})
@@ -380,6 +450,7 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
    const stop=watchNowPlaying(next=>{
     track=next
     if(chosen===4)showStereo()
+    requestFrame()
    })
    events.signal.addEventListener('abort',stop,{once:true})
   }

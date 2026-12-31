@@ -8,6 +8,7 @@ import kebabCase from "lodash.kebabcase";
 import { parseMarkdown, parseReadTime } from "./utils";
 import toc from "@jsdevtools/rehype-toc";
 import remarkGfm from "remark-gfm";
+import { rehypeMediaDimensions } from "./lib/rehype-media-dimensions.mjs";
 
 export const Post = defineDocumentType(() => ({
   name: "Post",
@@ -280,6 +281,7 @@ export default makeSource({
       [rehypeSlug],
       [rehypeAutolinkHeadings],
       [rehypeAccessibleEmojis],
+      [rehypeMediaDimensions],
     ],
   },
 }); 

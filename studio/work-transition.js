@@ -22,11 +22,11 @@ export function prepareWorkTransition(display,camera,host){
 // The camera is orthographic, so a 2D affine transform is enough to pin
 // all four HTML corners to the display, including during an orbit.
 const origin=new Vector3(),right=new Vector3(),down=new Vector3()
-export function projectFinder(panel,display,cam){
- const {width,height}=display.geometry.parameters
- const w=panel.offsetWidth,h=panel.offsetHeight
+export function projectFinder(panel,display,cam,width,height){
+ const {width:displayWidth,height:displayHeight}=display.geometry.parameters
+ const w=width || panel.offsetWidth,h=height || panel.offsetHeight
  if(!w || !h)return
- const project=(p,x,y)=>p.set(x*width,y*height,0).applyMatrix4(display.matrixWorld).project(cam)
+ const project=(p,x,y)=>p.set(x*displayWidth,y*displayHeight,0).applyMatrix4(display.matrixWorld).project(cam)
  project(origin,-.5,.5)
  project(right,.5,.5).sub(origin)
  project(down,-.5,-.5).sub(origin)

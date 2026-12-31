@@ -21,7 +21,7 @@ Be aware this approach is not recommended if you have safety concern since none 
 
 ## What is Git and How does it help?
 
-![](git-branches-merge.png)
+![Diagram of Git branches for your work and someone else's work merging into master](/static/git-branches-merge.png)
 
 Git is a software for tracking and synchronizing codes for developers. Because it can compare versions between different text files, it will allow us to track any changes made to the Obsidian Vault. There is a very rare chance that your notes will be lost. Also it is also a very popular platform, most Git on desktop are free (while mobile apps require single payment only).
 
@@ -59,12 +59,12 @@ After login, click Publish again, we will need to input the Repository name in G
 
 ##  4. Install Obsidian Git
 
-![](/static/obsidian-preference-plugin.png)
+![Obsidian Community plugins settings with Safe mode turned off](/static/obsidian-preference-plugin.png)
 
 Open Preference in your Obsidian, in Community Plugins, you will need to turn off Safe Mode before installing plugin. Since plugins can access and alter the content of your vault. You should backup before installing. Search "Obsidian Git" to install, then you will need to activate at the Community Plugins page. This plugin will directly use your git settings in the folder to sync to Github.
 
 
-![](/static/obsidian-git-config.png)
+![Obsidian Git plugin settings for backup interval, commit message, and pull on startup](/static/obsidian-git-config.png)
 
 After installation and activation, there will be a plugin settings for Obsidian Git. If you just want to view Obsidian content on secondary devices, I would recommend:
 - Change backup interval to be 5-10 minutes to reduce app workload and increase performance
@@ -72,13 +72,13 @@ After installation and activation, there will be a plugin settings for Obsidian 
 - Add your device name as an identifier in the commit message template, so you can track which device has the latest update (PC vault backup: `{{date}}`)
 - Last but the most important:  turn OFF Disable Push to enable pushing the commit to Github, or else it will only be available in local.
 
-![](/static/obsidian-plugin.png)
+![Obsidian hotkey settings for Git commit and pull commands](/static/obsidian-plugin.png)
 
 Also in Hotkey page, I added keyboard shortcut for Obsidian Git, so I can quickly commit and retreive update.  <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>+</kbd>for Commit，<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>+</kbd>to pull any changes.
 
 Now try add a note, use the keyboard shortcut or wait a while, at the bottom right corner. The plugin will indicate your commit! Then we have successfully sync to Github! 
 
-![](/static/obsidian-github-updated.png)
+![GitHub repository listing showing the synced Obsidian vault files](/static/obsidian-github-updated.png)
 
 ## 5. Use Obsidian In Another Devices
 

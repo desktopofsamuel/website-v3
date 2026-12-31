@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import IPhoneMockup from "../public/about/Apple iPhone 15 Pro Black Titanium.png";
+import { useAutoplayVideo } from "@/lib/use-autoplay-video";
 
 // iPhone 15 Pro frame PNG (2588×5312). Screen content: 1180×2556 @1x.
 const MOCKUP_WIDTH = 2588;
@@ -79,23 +80,7 @@ export default function CareerMobileVideoMockup({
     saveTweak(tweak);
   }, [tweak]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPlayback = () => {
-      if (media.matches) {
-        video.pause();
-      } else {
-        void video.play().catch(() => {});
-      }
-    };
-
-    syncPlayback();
-    media.addEventListener("change", syncPlayback);
-    return () => media.removeEventListener("change", syncPlayback);
-  }, []);
+  useAutoplayVideo(videoRef);
 
   const updateTweak = (patch: Partial<VideoTweak>) => {
     setTweak((current) => ({ ...current, ...patch }));

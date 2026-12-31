@@ -337,6 +337,11 @@
     @apply border border-border text-foreground hover:bg-lift;
   }
 
+  /* Avoid double-tap zoom on mobile buttons without changing appearance. */
+  button {
+    touch-action: manipulation;
+  }
+
   /* Minimal cross-browser button resets */
   button[data-slot="button"] {
     -webkit-appearance: none;
