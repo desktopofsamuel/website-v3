@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Swap only once the new texture is decoded, including rapid theme changes.
-export function createFinderDisplay(loader,display,work){
+export function createFinderDisplay(loader,display,work,onAsset){
  const projects=work.map(({name,slug})=>({name,slug}))
  const maps=new Map()
  let selected
@@ -15,6 +15,7 @@ export function createFinderDisplay(loader,display,work){
    display.material.map=map
    display.material.color.set(0xffffff)
    display.material.needsUpdate=true
+   onAsset?.()
   }
   if(maps.has(url)){
    const map=maps.get(url)

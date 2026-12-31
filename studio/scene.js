@@ -36,7 +36,7 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
 
   const {anchors,book,notebook,display,finder,lightbox,poster,posterMaps,shelf,
          lighting,tram,souvenir,earth,cat,updateSteam,updateStereo,tune,slideTuning,posterTuning,bookTuning}=
-    await buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause)
+    await buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause,()=>requestFrame())
   await pause()
   host.append(r.domElement)
   if(compact)lighting.sun.shadow.mapSize.set(1024,1024)
@@ -439,9 +439,9 @@ export async function mountStudio(root,{slides: covers,films,books,work,posts},n
   // Leave the first paint and the loader reveal free of optional scenery.
   const tramTimer=setTimeout(()=>{
    import('./tram-model.js')
-    .then(({addTrams})=>{
-     addTrams(tram,souvenir,events.signal)
-     requestFrame()
+    .then(async ({addTrams})=>{
+     await addTrams(tram,souvenir,events.signal)
+     if(!events.signal.aborted)requestFrame()
     })
     .catch(error=>console.warn('Could not load tram artwork',error))
   },800)
