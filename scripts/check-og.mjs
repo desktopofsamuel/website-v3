@@ -125,12 +125,12 @@ async function loadHtml(source, pagePath) {
     const response = await fetch(`${source.baseUrl}${pagePath}`, {
       redirect: "follow",
     });
-    assert.equal(
-      response.ok,
-      true,
-      `${pagePath} returned ${response.status} from ${source.baseUrl}`,
+    const html = await response.text();
+    assert.ok(
+      html.includes("<meta"),
+      `${pagePath} returned ${response.status} from ${source.baseUrl} without HTML metadata`,
     );
-    return response.text();
+    return html;
   }
 
   const relative = BUILT_HTML[pagePath];

@@ -22,6 +22,30 @@ function pathnameOf(url: string) {
   return new URL(url, "https://desktopofsamuel.com").pathname;
 }
 
+function metaContents(html: string, attr: string, name: string) {
+  const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const values: string[] = [];
+  for (const tag of tags) {
+    const key = tag.match(new RegExp(`\\b${attr}\\s*=\\s*["']([^"']+)["']`, "i"));
+    if (!key || key[1].toLowerCase() !== name.toLowerCase()) continue;
+    const content = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i);
+    if (content) values.push(content[1]);
+  }
+  return values;
+}
+
+async function shareTags(
+  request: { get: (url: string) => Promise<{ text: () => Promise<string> }> },
+  pagePath: string,
+) {
+  const response = await request.get(pagePath);
+  const html = await response.text();
+  return {
+    ogImages: metaContents(html, "property", "og:image"),
+    twitterImages: metaContents(html, "name", "twitter:image"),
+  };
+}
+
 test.describe("share images", () => {
   test("default OG image resolves @smoke @ci", async ({ request }) => {
     const response = await request.get(DEFAULT_IMAGE);
@@ -31,39 +55,41 @@ test.describe("share images", () => {
 
   for (const pagePath of FALLBACK_PAGES) {
     test(`${pagePath} uses the default share image @smoke @ci`, async ({
-      page,
+      request,
     }) => {
-      await page.goto(pagePath);
-      const ogImage = await page
-        .locator('meta[property="og:image"]')
-        .getAttribute("content");
-      const twitterImage = await page
-        .locator('meta[name="twitter:image"]')
-        .getAttribute("content");
+      const { ogImages, twitterImages } = await shareTags(request, pagePath);
 
-      expect(ogImage, `${pagePath} og:image`).toBeTruthy();
-      expect(twitterImage, `${pagePath} twitter:image`).toBeTruthy();
-      expect(pathnameOf(ogImage!)).toBe(DEFAULT_IMAGE);
-      expect(pathnameOf(twitterImage!)).toBe(DEFAULT_IMAGE);
+      expect(ogImages.length, `${pagePath} og:image`).toBeGreaterThan(0);
+      expect(twitterImages.length, `${pagePath} twitter:image`).toBeGreaterThan(
+        0,
+      );
+      expect(ogImages.every((url) => pathnameOf(url) === DEFAULT_IMAGE)).toBe(
+        true,
+      );
+      expect(
+        twitterImages.every((url) => pathnameOf(url) === DEFAULT_IMAGE),
+      ).toBe(true);
     });
   }
 
   for (const { path: pagePath, cover } of COVER_PAGES) {
     test(`${pagePath} keeps its cover on og and twitter @smoke @ci`, async ({
-      page,
+      request,
     }) => {
-      await page.goto(pagePath);
-      const ogImage = await page
-        .locator('meta[property="og:image"]')
-        .getAttribute("content");
-      const twitterImage = await page
-        .locator('meta[name="twitter:image"]')
-        .getAttribute("content");
+      const { ogImages, twitterImages } = await shareTags(request, pagePath);
 
-      expect(ogImage, `${pagePath} og:image`).toBeTruthy();
-      expect(twitterImage, `${pagePath} twitter:image`).toBeTruthy();
-      expect(pathnameOf(ogImage!)).toBe(cover);
-      expect(pathnameOf(twitterImage!)).toBe(cover);
+      expect(ogImages.length, `${pagePath} og:image`).toBeGreaterThan(0);
+      expect(twitterImages.length, `${pagePath} twitter:image`).toBeGreaterThan(
+        0,
+      );
+      expect(ogImages.some((url) => pathnameOf(url) === cover)).toBe(true);
+      expect(twitterImages.some((url) => pathnameOf(url) === cover)).toBe(true);
+      expect(ogImages.some((url) => pathnameOf(url) === DEFAULT_IMAGE)).toBe(
+        false,
+      );
+      expect(
+        twitterImages.some((url) => pathnameOf(url) === DEFAULT_IMAGE),
+      ).toBe(false);
     });
   }
 });
