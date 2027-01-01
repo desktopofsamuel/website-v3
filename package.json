@@ -11,6 +11,7 @@
     "prepare": "node scripts/install-git-hooks.mjs",
     "build:content": "contentlayer2 build",
     "postbuild": "next-sitemap",
+    "test:a11y": "node --test scripts/check-a11y.mjs",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:smoke": "playwright test --grep @smoke",

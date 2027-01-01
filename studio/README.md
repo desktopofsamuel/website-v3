@@ -16,6 +16,8 @@ Start with the file for the change. The Next.js page and the standalone build bo
 | Camera framing, easing and viewport insets | `camera.js` → `shots` and `update` |
 | Focus URLs, labels, destinations and hit boxes | `targets.js` → `objects` |
 | Input, focus actions, render loop and cleanup | `scene.js` → `hit`, `select`, `frame`, `mountStudio` |
+
+Canvas rules: redraw immediately on resize, watch `devicePixelRatio`, pause continuous rendering when hidden, offscreen, or under `prefers-reduced-motion`, and call `requestFrame()` when async textures or trams finish loading. Avoid per-frame `offsetWidth` / `offsetHeight` reads. See `AGENTS.md`.
 | DOM controls and styles | `../app/home-new/Studio.tsx`, `index.html`, `studio.css` |
 
 Optional models use empty slots so other objects keep their indices. Keep the slot order in `targets.js` stable while the interaction handlers use numeric indices. Batch moving assemblies before their parents in `model.js`.

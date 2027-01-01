@@ -6,6 +6,26 @@ on:
   pull_request:
 
 jobs:
+  a11y-cls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run accessibility and CLS checks
+        run: pnpm test:a11y
+
   scrollspy-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -26,5 +46,5 @@ jobs:
       - name: Install Playwright browsers
         run: pnpm exec playwright install chromium --with-deps
 
-      - name: Run scrollspy CI smoke tests
+      - name: Run CI smoke tests
         run: pnpm test:e2e:ci
