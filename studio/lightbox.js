@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-export function makeLightbox(g,covers,loader,r,{obj,group,rand,label,ink,red},{slideGeometry,slideMaterial,slideTuning}){
+export function makeLightbox(g,covers,loader,r,{obj,group,rand,label,ink,red},{slideGeometry,slideMaterial,slideTuning},onAsset){
   obj(g,ink,0,.13,0,1.82,.26,1.27)
   obj(g,0xfff5cd,0,.27,0,1.68,.04,1.12)
   const facets=slideGeometry(slideTuning.settings)
@@ -9,7 +9,7 @@ export function makeLightbox(g,covers,loader,r,{obj,group,rand,label,ink,red},{s
    const holder=group((i%3-1)*.535,.323,i<3?-.26:.26,rand()*.09-.045,g)
    obj(holder,0xfaf2df,0,.012,0,.485,.024,.395)
    obj(holder,ink,0,.025,0,.431,.003,.29)
-   const map=loader.load(url)
+   const map=loader.load(url,()=>onAsset?.())
    map.colorSpace=T.SRGBColorSpace
    map.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy())
    const photo=new T.Mesh(facets,slideMaterial(map))

@@ -1,0 +1,15 @@
+---
+alwaysApply: true
+---
+# Accessibility, CLS, and motion
+
+Follow `AGENTS.md` for the full standing rules. Keep these constraints on every change:
+
+- Blog images and videos need real dimensions and reserved aspect ratio. Never use `width={0} height={0}` for blog media.
+- Informative images need concise `alt` text. Videos need `aria-label` and numeric `width`/`height`, never `alt`. Iframes need a `title`.
+- `NavTicker` must not use `aria-live`.
+- Autoplaying videos pause offscreen, when the tab is hidden, and under `prefers-reduced-motion`, without adding visible controls.
+- Keep `button { touch-action: manipulation; }` in global CSS.
+- Studio canvas: redraw on resize, watch `devicePixelRatio`, pause when hidden/offscreen/reduced-motion, and call `requestFrame()` when async assets finish.
+- Do not change brand contrast/color tokens or add visible pause controls unless Samuel explicitly asks.
+- After content or rendering changes, run `pnpm test:a11y`.

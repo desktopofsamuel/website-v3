@@ -5,34 +5,58 @@ import SectionTitle from "@/components/mdx/SectionTitle";
 import TestimonialBox from "@/components/mdx/TestimonialBox";
 import LightboxImagePair from "@/components/mdx/LightboxImagePair";
 import { Button } from "@/components/ui/button";
+import BlogVideo from "@/components/mdx/BlogVideo";
+
+function numericDimension(value: unknown) {
+  const number = typeof value === "number" ? value : Number.parseFloat(String(value ?? ""));
+  return Number.isFinite(number) && number > 0 ? Math.round(number) : undefined;
+}
 
 // Blog-specific MDX components — let prose handle typography,
 // only override images and custom components.
 const blogMdxComponents = {
-  img: (props: any) => (
-    <span className="not-prose block my-8 -mx-8 sm:-mx-16 md:-mx-24">
-      <Image
-        {...props}
-        width={0}
-        height={0}
-        sizes="100vw"
-        style={{ width: "100%", height: "auto", objectFit: "contain", margin: "0" }}
-        className="rounded-md"
-        unoptimized
-      />
-    </span>
-  ),
-  Image: (props: any) => (
-    <span className="not-prose block my-8 -mx-8 sm:-mx-16 md:-mx-24">
-      <Image
-        {...props}
-        className="w-full h-auto rounded-md"
-        width={800}
-        height={400}
-        unoptimized
-      />
-    </span>
-  ),
+  img: (props: any) => {
+    const width = numericDimension(props.width);
+    const height = numericDimension(props.height);
+    return (
+      <span className="not-prose block my-8 -mx-8 sm:-mx-16 md:-mx-24">
+        <Image
+          {...props}
+          alt={props.alt ?? ""}
+          width={width ?? 1600}
+          height={height ?? 900}
+          sizes="100vw"
+          style={{
+            width: "100%",
+            height: "auto",
+            aspectRatio: width && height ? `${width} / ${height}` : undefined,
+            objectFit: "contain",
+            margin: "0",
+          }}
+          className="rounded-md"
+          unoptimized
+        />
+      </span>
+    );
+  },
+  Image: (props: any) => {
+    const width = numericDimension(props.width) ?? 800;
+    const height = numericDimension(props.height) ?? 400;
+    return (
+      <span className="not-prose block my-8 -mx-8 sm:-mx-16 md:-mx-24">
+        <Image
+          {...props}
+          alt={props.alt ?? ""}
+          className="w-full h-auto rounded-md"
+          width={width}
+          height={height}
+          unoptimized
+        />
+      </span>
+    );
+  },
+  video: BlogVideo,
+  BlogVideo,
   Button: (props: any) => <Button {...props} />,
   SectionTitle,
   TestimonialBox,

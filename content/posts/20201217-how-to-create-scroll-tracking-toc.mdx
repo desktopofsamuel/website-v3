@@ -51,7 +51,7 @@ In `gatsby-config.js`, you will need to add `gatsby-remark-autolink-headers` wit
 
 Include `tableOfContents` in your blog post template GraphQL query, in my case it's `blog-post.js` in templates folder. After that, if you use GraphiQL, you should be able to see table of contents return as an object. We will call all the `url` value in the object and return as an array.
 
-![](/static/20201211-toc-tutorial-graphiql-check.png)
+![GraphiQL query returning table of contents items for a Gatsby blog post](/static/20201211-toc-tutorial-graphiql-check.png)
 
 ## 4. Passing Post Props to Toc component
 Create a new file called `Toc.js` in Components folder. We will be adding function step by step to isolate problems that may arise. By adding a very simple component, we need to make sure all the props will be passed through first. 
@@ -98,7 +98,7 @@ return (
 
 Since we have installed `gatsby-remark-autolink-headers`to add anchor automatically for each heading. Clicking on the Table of Content would redirect to the heading immediately.
 
-![](/static/20201211-toc-heading.png)
+![Blog post with a table of contents linking to a heading](/static/20201211-toc-heading.png)
 
 ## 6. Styling Table of Content Component on the side
 Now basic functionality has been completed, let's take care of the styling first show we can test the scrolling easier. Here I will be using the simplest implementation using CSS. But any style implementation should work just fine.
@@ -207,7 +207,7 @@ export default function Toc(props) {
  
  That's it. I have created a [minimal repo](https://github.com/desktopofsamuel/gatsby-tutorial-table-of-content) using [Gatsby Starter Blog MDX](https://github.com/hagnerd/gatsby-starter-blog-mdx). Feel free to reference it and raise any issues on [Github](https://github.com/desktopofsamuel/gatsby-tutorial-table-of-content). You can also [preview the demo here](https://gatsbytutorialtableofcontent.gtsb.io/). 
  
- ![](/static/20201211-TOC-Final.gif)
+ ![Scrolling blog post with a table of contents highlighting the current section](/static/20201211-TOC-Final.gif)
  
  Here are some of the errors and questions I faced when developing the Table of Content component using Gatsby.
  

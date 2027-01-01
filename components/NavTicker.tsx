@@ -120,7 +120,6 @@ export default function NavTicker({ temperature }: NavTickerProps) {
   return (
     <div
       className="hidden min-w-0 flex-1 items-baseline justify-end gap-2 text-foreground md:flex md:flex-none md:justify-start"
-      aria-live="polite"
     >
       <svg
         viewBox="0 0 206 12"

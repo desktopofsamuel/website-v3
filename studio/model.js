@@ -16,7 +16,7 @@ import {makeBookshelf} from './bookshelf.js'
 import {createPrintShader} from './print-shader.js'
 import {optionalProps,makeCat,makeExperiments} from './optional-props.js'
 
-export async function buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause){
+export async function buildStudio(scene,r,root,{slides:covers,films,books,work,posts},pause,onAsset){
   const tools=createPrimitives(scene)
   const {group,obj,label,rand,tip,cube,red,gold,dark,white,batch}=tools
   const {room,desk,street,tram,chair}=makeRoom(tools)
@@ -46,7 +46,7 @@ export async function buildStudio(scene,r,root,{slides:covers,films,books,work,p
 
   if(pause)await pause()
   const lightboxBase=item(-2.27,-.22,.035)
-  const lightbox=makeLightbox(lightboxBase,covers,loader,r,tools,shader)
+  const lightbox=makeLightbox(lightboxBase,covers,loader,r,tools,shader,onAsset)
   const {slides,photos}=lightbox
   const experiments=optionalProps.experiments?item(1.95,1.17,.08):null
   if(experiments)makeExperiments(experiments,tools)
@@ -57,13 +57,13 @@ export async function buildStudio(scene,r,root,{slides:covers,films,books,work,p
   const {earth,souvenir}=makeGlobe(globe,tools)
   const cat=optionalProps.cat?makeCat(tools,chair):null
   const display=makeIMac(imac)
-  const finder=createFinderDisplay(loader,display,work)
+  const finder=createFinderDisplay(loader,display,work,onAsset)
   const mouse=makeMouse(imac)
   const cup=group(2.36,0,1.33,.07,desk)
   const updateSteam=makeLatte(cup)
   // Rotate the slide and its sampling coordinates together for a 2:3 print.
   const posterMaps=films.map(({url})=>{
-   const map=loader.load(url)
+   const map=loader.load(url,()=>onAsset?.())
    map.colorSpace=T.SRGBColorSpace
    map.anisotropy=Math.min(4,r.capabilities.getMaxAnisotropy())
    return map
@@ -77,7 +77,7 @@ export async function buildStudio(scene,r,root,{slides:covers,films,books,work,p
   room.add(poster)
 
   if(pause)await pause()
-  const shelf=makeBookshelf(room,books,loader,tools,shader)
+  const shelf=makeBookshelf(room,books,loader,tools,shader,onAsset)
   const {jackets}=shelf
   const tuning=root.querySelector('#tuning')
   const tune=tuning && setupTuning(root,slideTuning,profile=>{

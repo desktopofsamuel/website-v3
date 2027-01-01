@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-export function makeBookshelf(room,books,loader,{obj,group,wood,V,cube,blue,red,green,dark,white},{slideGeometry,slideMaterial,bookTuning}){
+export function makeBookshelf(room,books,loader,{obj,group,wood,V,cube,blue,red,green,dark,white},{slideGeometry,slideMaterial,bookTuning},onAsset){
   obj(room,wood,-1.68,3.27,-2.93,3.15,.13,.54)
   const shelfCenter=V(-1.68,3.71,-2.68)
   const bookPitch=.135
@@ -10,7 +10,7 @@ export function makeBookshelf(room,books,loader,{obj,group,wood,V,cube,blue,red,
   const volumes=books.map(({url,ratio},i)=>{
    const width=.74*ratio,spine=(i-(books.length-1)/2)*bookPitch
    const volume=group(shelfCenter.x+spine,3.71,-2.92,-Math.PI/2,room)
-   const map=loader.load(url)
+   const map=loader.load(url,()=>onAsset?.())
    map.colorSpace=T.SRGBColorSpace
    map.anisotropy=4
    const cloth=new T.MeshStandardMaterial({color:[blue,red,green,dark][i%4]})

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import MacBookMockup from "../public/about/Apple MacBook Air Space Grey.png";
+import { useAutoplayVideo } from "@/lib/use-autoplay-video";
 
 const MOCKUP_WIDTH = 3560;
 const MOCKUP_HEIGHT = 2200;
@@ -75,23 +76,7 @@ export default function CareerVideoMockup({
     saveTweak(tweak);
   }, [tweak]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPlayback = () => {
-      if (media.matches) {
-        video.pause();
-      } else {
-        void video.play().catch(() => {});
-      }
-    };
-
-    syncPlayback();
-    media.addEventListener("change", syncPlayback);
-    return () => media.removeEventListener("change", syncPlayback);
-  }, []);
+  useAutoplayVideo(videoRef);
 
   const updateTweak = (patch: Partial<VideoTweak>) => {
     setTweak((current) => ({ ...current, ...patch }));
