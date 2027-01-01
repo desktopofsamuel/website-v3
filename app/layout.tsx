@@ -8,6 +8,7 @@ import ViewTransitionArm from '@/components/ViewTransitionArm'
 import { showDevTools } from "@/lib/dev-tools";
 import { Agentation } from "agentation";
 import { THEME_BOOTSTRAP_SCRIPT } from '@/lib/theme-bootstrap'
+import { DEFAULT_SHARE_IMAGE } from '@/lib/share-metadata'
 
 const spaceMono = Space_Mono({
   subsets: ['latin'],
@@ -45,14 +46,7 @@ export const metadata: Metadata = {
     description: 'UI/UX 設計師，談談科技、Gadget心得。',
     url: 'https://desktopofsamuel.com',
     siteName: 'Samuel Wong — Hong Kong UI/UX Designer | Desktop of Samuel',
-    images: [
-      {
-        url: 'https://desktopofsamuel.com/opengraph.png',
-        width: 1200,
-        height: 630,
-        alt: 'Desktop of Samuel',
-      },
-    ],
+    images: [DEFAULT_SHARE_IMAGE],
     locale: 'en',
     type: 'website',
   },
@@ -62,7 +56,7 @@ export const metadata: Metadata = {
     description: 'UI/UX 設計師，談談科技、Gadget心得。',
     creator: '@desktopofsamuel',
     site: '@desktopofsamuel',
-    images: ['https://desktopofsamuel.com/opengraph.png'],
+    images: [DEFAULT_SHARE_IMAGE.url],
   },
   robots: {
     index: true,

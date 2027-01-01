@@ -5,6 +5,7 @@ import dayjs from "dayjs";
 import PhotoPostGallery from "@/components/PhotoPostGallery";
 import PageHero from "@/components/PageHero";
 import type { LightboxItem } from "@/components/Lightbox";
+import { shareImages } from "@/lib/share-metadata";
 
 import { parseGridItemsFromMdx } from "@/lib/photo-mdx-parser";
 
@@ -24,6 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const share = shareImages(post.cover);
+
   return {
     title: post.title,
     description: post.excerpt,
@@ -33,7 +36,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       authors: ["Samuel W."],
-      images: post.cover ? [post.cover] : [],
+      images: share.openGraphImages,
+    },
+    twitter: {
+      images: share.twitterImages,
     },
   };
 }

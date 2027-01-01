@@ -7,6 +7,7 @@ import MDXContent from "@/components/mdx-components";
 import NextPrev from "@/components/NextPrev";
 import dayjs from "dayjs";
 import { filteredFeaturedWorks } from "@/lib/content";
+import { shareImages } from "@/lib/share-metadata";
 
 const reserved = new Set(["list", "demo", "archive"]);
 
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const hideDraft =
     Boolean(post?.draft) && process.env.NODE_ENV !== "development";
   if (!post || hideDraft) return { title: "Work Not Found" };
+  const share = shareImages(post.cover);
   return {
     title: `${post.title} | Desktop of Samuel`,
     description: post.description,
@@ -26,7 +28,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: `${post.title} | Desktop of Samuel`,
       description: post.description,
       url: `${CONFIG.URL}/work/${slug}`,
-      images: post.cover ? [post.cover] : [],
+      images: share.openGraphImages,
+    },
+    twitter: {
+      images: share.twitterImages,
     },
   };
 }

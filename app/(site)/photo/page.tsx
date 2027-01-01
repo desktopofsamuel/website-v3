@@ -4,6 +4,7 @@ import { allPhotos } from "contentlayer/generated";
 import { sortByDate } from "@/utils";
 import Image from "next/image";
 import config from "@/config";
+import { shareImages } from "@/lib/share-metadata";
 
 const FALLBACK_IMAGE = "/static/2024-photo-of-year.jpg";
 
@@ -16,6 +17,10 @@ export const metadata: Metadata = {
     description:
       "Travel photography from cities around the world. Sets of photos organized by location.",
     url: `${config.URL}/photo`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 

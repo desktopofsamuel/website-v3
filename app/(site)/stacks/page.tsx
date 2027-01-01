@@ -5,6 +5,7 @@ import SidebarSection from "@/components/SidebarSection";
 import StackMdx from "@/components/stack-mdx";
 import config from "@/config";
 import { getStacks } from "@/lib/stacks";
+import { shareImages } from "@/lib/share-metadata";
 
 export const metadata: Metadata = {
   title: "Stacks",
@@ -13,6 +14,10 @@ export const metadata: Metadata = {
     title: "Stacks",
     description: "Everyday tools, and how I use AI.",
     url: `${config.URL}/stacks`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 
