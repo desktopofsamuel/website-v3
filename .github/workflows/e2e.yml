@@ -26,6 +26,9 @@ jobs:
       - name: Run accessibility and CLS checks
         run: pnpm test:a11y
 
+      - name: Run default share image file check
+        run: node --test --test-name-pattern='default share image file' scripts/check-og.mjs
+
   scrollspy-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 15

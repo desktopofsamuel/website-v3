@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import config from "@/config";
 import WorkScreen, { type WorkQuery } from "@/components/imac/WorkScreen";
+import { shareImages } from "@/lib/share-metadata";
 
 export const metadata: Metadata = {
   title: "Portfolio | Desktop of Samuel",
@@ -9,6 +10,10 @@ export const metadata: Metadata = {
     title: "Portfolio | Desktop of Samuel",
     description: "Selected websites and apps showcase since 2015.",
     url: `${config.URL}/work`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 

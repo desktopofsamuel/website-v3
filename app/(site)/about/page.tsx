@@ -8,6 +8,7 @@ import CareerSection from "@/components/CareerSection";
 import AnnotatedText from "@/components/AnnotatedText";
 import config from "@/config";
 import { experienceYearsLabel } from "@/lib/experience";
+import { shareImages } from "@/lib/share-metadata";
 
 import Figma from "../../../public/about/figma.svg";
 import Config2026 from "../../../public/about/config-2026.png";
@@ -143,6 +144,10 @@ export const metadata: Metadata = {
     description:
       "Samuel Wong — Hong Kong based UI/UX Designer. User Interface Design, User Experience Design, Product Design.",
     url: `${config.URL}/about`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 

@@ -7,6 +7,7 @@ import SidebarSection from "@/components/SidebarSection";
 import config from "@/config";
 import PageHero from "@/components/PageHero";
 import Link from "@/components/AppLink";
+import { shareImages } from "@/lib/share-metadata";
 
 export const metadata: Metadata = {
   title: "Portfolio list | Desktop of Samuel",
@@ -15,6 +16,10 @@ export const metadata: Metadata = {
     title: "Portfolio list | Desktop of Samuel",
     description: "Selected websites and apps showcase since 2015.",
     url: `${config.URL}/work/list`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 

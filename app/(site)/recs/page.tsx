@@ -8,6 +8,7 @@ import { pairWalksWithPhotos } from "@/lib/recs";
 import { getPublishedWalks } from "@/lib/walks";
 import { sortByDate } from "@/utils";
 import config from "@/config";
+import { shareImages } from "@/lib/share-metadata";
 
 export const metadata: Metadata = {
   title: "Recs",
@@ -18,6 +19,10 @@ export const metadata: Metadata = {
     description:
       "Walks through cities I’d send you down first, with photographs from the same streets when I have them.",
     url: `${config.URL}/recs`,
+    images: shareImages().openGraphImages,
+  },
+  twitter: {
+    images: shareImages().twitterImages,
   },
 };
 

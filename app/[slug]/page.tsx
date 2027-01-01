@@ -6,6 +6,7 @@ import PageLayout from "@/components/PageLayout";
 import { sortByDate } from "@/utils";
 import { normalizeTag } from "@/lib/content";
 import config from "@/config";
+import { shareImages } from "@/lib/share-metadata";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -23,6 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  const share = shareImages(post.cover);
+
   return {
     title: post.title + " | Desktop of Samuel - Samuel Wong — Hong Kong UI/UX Designer",
     description: post.excerpt,
@@ -37,7 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       authors: config.AUTHOR_NAME,
-      images: post.cover ? [post.cover] : [],
+      images: share.openGraphImages,
+    },
+    twitter: {
+      images: share.twitterImages,
     },
   };
 }
